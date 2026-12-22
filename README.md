@@ -1,6 +1,6 @@
 # La Rueda del Saber
 
-Juego de preguntas en español con multijugador por enlace: tablero de 36 casillas, dado y porciones.
+Juego de preguntas en español con multijugador por enlace: cinco tableros, dado y casillas especiales.
 
 - `index.html`: el juego y las preguntas.
 - `multi.js`, `multi.css`: tablero, reglas y salas. La página de quien crea la sala lleva la partida.
