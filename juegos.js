@@ -270,8 +270,11 @@ const TH={
   parejas:()=>`<span class="thp">${['ani-tigre','','ani-flamenco','','ani-tigre','ani-rana'].map(k=>k?`<i>${illHtml(k)}</i>`:'<i class="bk"></i>').join('')}</span>`
 };
 const thumb=id=>`<span class="th">${typeof TH[id]==='function'?TH[id]():TH[id]}</span>`;
-const IDS=Object.keys(U),players=id=>{const g=RULES[id];return g.min===g.max?'2 jugadores':`${g.min} a ${g.max} jugadores`};
 const REASON={linea:'Cuatro en raya.',lleno:'El tablero está lleno.',fichas:'Nadie puede jugar más: se cuentan las fichas.',sinmov:'El rival no puede mover.',sinfichas:'El rival se queda sin fichas.',repite:'La posición se ha repetido tres veces.',cincuenta:'Demasiadas jugadas sin capturas.',mate:'Jaque mate.',ahogado:'Rey ahogado.',material:'No quedan piezas para dar mate.',flota:'Toda la flota rival está hundida.',puntos:'Llega a los puntos acordados.',cierre:'La ronda se ha cerrado.',domino:'Se queda sin fichas.',casa:'Todas sus fichas están en la meta.',parejas:'Ya no quedan cartas.',cartas:'Se queda sin cartas.',mazo:'No quedan cartas que robar: gana quien tiene menos.',rinde:'El rival se rinde.',acuerdo:'Tablas de común acuerdo.'};
+if(window.CARTAS){const x=window.CARTAS({R,esc,range,names,CHP,PCOL,th});Object.assign(U,x.U);Object.assign(TH,x.TH);Object.assign(REASON,x.REASON)}
+const IDS=Object.keys(U),GRP=[['Juegos de cartas',['ultima','brisca','mus','chinchon','escoba','tute','cinquillo','mentiroso','siete','poker','blackjack'].filter(k=>U[k])]];GRP.unshift(['Juegos de mesa',IDS.filter(k=>!GRP[0][1].includes(k))]);
+const fit=(id,n)=>Math.min(n,RULES[id].fit?RULES[id].fit(n):RULES[id].max);
+const players=id=>{const g=RULES[id];return g.seats?`${g.seats} jugadores`:g.min===g.max?'2 jugadores':`${g.min} a ${g.max} jugadores`};
 const defaults=id=>Object.fromEntries((RULES[id].opts||[]).map(o=>[o.k,o.d]));
 const okCfg=(id,c)=>Object.fromEntries((RULES[id].opts||[]).map(o=>[o.k,o.o.some(([v])=>v===c?.[o.k])?c[o.k]:o.d]));
 
@@ -291,7 +294,7 @@ function Host(saved,local,publish,first){
       const l=S.pl.filter(p=>p.on);if(l.length<K().min)return;
       // En cada partida empieza otra persona, y quien solo miraba entra a jugar.
       if(S.no++)S.pl.push(S.pl.shift());else if(!local)S.pl=R.mix(S.pl);
-      S.st=S.pl.filter(p=>p.on).slice(0,K().max).map(p=>p.p);S.s=K().init(S.st.length,S.cfg);S.k++;S.ph='play';S.w=null;S.dr=-1;offAt=0;out()},
+      S.st=S.pl.filter(p=>p.on).slice(0,fit(S.g,l.length)).map(p=>p.p);S.s=K().init(S.st.length,S.cfg);S.k++;S.ph='play';S.w=null;S.dr=-1;offAt=0;out()},
     lobby(){S.ph='lobby';S.k++;S.pl=S.pl.filter(p=>p.on);S.s=null;S.w=null;out()},
     skip(){if(S.ph==='play'&&K().auto){const i=seatNow();if(play(i,K().auto(S.s)))out()}},
     act(id,a){
@@ -396,14 +399,14 @@ function lobby(g,S){
     $('jg-body').innerHTML=`<div class="mj-two"><div class="mj-card">${host?`<h3>Invita a tus amigos</h3>${linkRow('jg-l1','Enlace para unirse',link('juego',g.code))}${linkRow('jg-l2','Tu enlace para volver a la sala',link('dirige',g.code))}
       <p class="mj-sub">El segundo es solo para ti. El primero sirve para cualquiera, sin cuenta ni instalar nada, y vale para todos los juegos de esta sala.</p>`:`<h3>Ya estás dentro</h3><p class="mj-sub">La partida empieza cuando quien creó la sala pulse el botón.</p>`}
       <h3>En la sala <span id="jg-n"></span></h3><div id="jg-pl"></div></div>
-      <div class="mj-card"><h3>Juego</h3><div class="jg-ch">${IDS.map(id=>`<button data-g="${id}" aria-pressed="${id===S.g}" ${host?'':'disabled'}>${thumb(id)}<b>${U[id].n}</b></button>`).join('')}</div>${optsHtml(S.g,S.cfg,!host)}
+      <div class="mj-card"><h3>Juego</h3>${GRP.map(([t,l])=>`<b>${t}</b><div class="jg-ch">${l.map(id=>`<button data-g="${id}" aria-pressed="${id===S.g}" ${host?'':'disabled'}>${thumb(id)}<b>${U[id].n}</b></button>`).join('')}</div>`).join('')}${optsHtml(S.g,S.cfg,!host)}
       ${host?'<button class="mj-btn big2" id="jg-go"></button><p class="mj-sub" id="jg-need" style="margin-top:10px"></p>':''}${rulesHtml(S.g)}</div></div>`;
     if(host){$('jg-go').onclick=()=>g.host.start();view.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b,$(b.dataset.copy).value));
       view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>g.host.config({g:b.dataset.g}));bindOpts((k,v)=>g.host.config({o:{[k]:v}}))}
   }
   $('jg-n').textContent=`(${n})`;
   $('jg-pl').innerHTML=`<ul class="pls">${S.pl.map(p=>`<li>${av(PCOL[p.c],p.n[0].toUpperCase())}<span class="nm">${esc(p.n)}${p.p===PID?' (tú)':''}${S.sc[p.p]?`<small>${S.sc[p.p]} ${S.sc[p.p]===1?'victoria':'victorias'}</small>`:''}</span></li>`).join('')}</ul>`;
-  if(host){$('jg-go').textContent=`Empezar: ${U[S.g].n}`;$('jg-go').disabled=n<K.min;$('jg-need').textContent=n<K.min?'Hace falta al menos otra persona en la sala.':n>K.max?`En ${U[S.g].n} juegan ${K.max}. Los demás miran y entran en la partida siguiente.`:'Deja esta página abierta mientras jugáis: es la que lleva la partida.'}
+  if(host){$('jg-go').textContent=`Empezar: ${U[S.g].n}`;$('jg-go').disabled=n<K.min;$('jg-need').textContent=n<K.min?'Hace falta al menos otra persona en la sala.':fit(S.g,n)<n?`En ${U[S.g].n} juegan ${K.seats||K.max}. Los demás miran y entran en la partida siguiente.`:'Deja esta página abierta mientras jugáis: es la que lleva la partida.'}
 }
 const bindOpts=fn=>view.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>fn(b.dataset.o,JSON.parse(b.dataset.v)));
 
@@ -414,7 +417,9 @@ async function show(g,S){
 }
 async function step(g,S){
   if(!$('jg-body'))return;const fresh=g.S&&g.S.k!==S.k,was=g.S;g.S=S;
-  if(fresh||!was||was.ph!==S.ph)g.ui={};
+  // En un solo dispositivo también se empieza de cero al cambiar de persona en una fase simultánea.
+  const seat=g.mode==='local'&&S.ph==='play'?range(S.st.length,i=>i).find(i=>RULES[S.g].can(S.s,i)):0,moved=seat!==g.seat;g.seat=seat;
+  if(fresh||moved||!was||was.ph!==S.ph)g.ui={};
   if(S.ph==='lobby'){g.pos=null;return lobby(g,S)}
   const lay=`game${S.g}${S.no}`;
   if(g.lay!==lay){g.lay=lay;g.pos=null;$('jg-title').textContent=U[S.g].n;
@@ -428,7 +433,9 @@ function ctx(g,S,fresh){
   const s=S.s,K=RULES[S.g],local=g.mode==='local',turn=range(S.st.length,i=>i).find(i=>K.can(s,i));
   const me=local?turn??0:S.st.indexOf(PID),nm=S.st.map(p=>S.pl.find(x=>x.p===p)?.n||'Alguien');
   const c={g,s,me,turn,end:S.ph==='end',can:S.ph==='play'&&me>=0&&K.can(s,me)&&!g.ui.sent,ui:g.ui,fresh,flip:!local&&me===1,n:i=>nm[i]||'Alguien'};
-  c.send=a=>{if(g.ui.sent)return;g.ui.sent=1;draw(g,S,ctx(g,S,false));g.send(a)};c.again=()=>draw(g,S,ctx(g,S,false));return c;
+  c.send=a=>{if(g.ui.sent)return;g.ui.sent=1;const u=g.ui;draw(g,S,ctx(g,S,false));g.send(a);
+    setTimeout(()=>{if(G===g&&g.ui===u&&u.sent&&!g.busy){u.sent=0;draw(g,S,ctx(g,S,false))}},4000)}; // si la jugada no llega, se puede repetir
+  c.again=()=>draw(g,S,ctx(g,S,false));return c;
 }
 function draw(g,S,c){
   const B=$('jg-board'),P=$('jg-panel'),X=U[S.g],s=S.s,local=g.mode==='local';c.panel=P;P.innerHTML='';
@@ -471,7 +478,7 @@ function askName(code,asHost){
 // Página de un juego: crear sala o jugar en este dispositivo
 function setup(id){
   stop();setHash('mesa-'+id);document.body.classList.add('mj');const K=RULES[id],cfg=okCfg(id,store.get('jgCfg:'+id,{}));
-  let names=store.get('mjLocal',['','']).slice(0,K.max).map(cleanName);while(names.length<2)names.push('');
+  let names=store.get('mjLocal',['','']).slice(0,K.max).map(cleanName);while(names.length<2)names.push('');names.length=fit(id,names.length);
   view.innerHTML=`<div id="jg"><button class="back" id="jg-all">← Todos los juegos</button><div class="mj-hero"><div class="mj-card"><h2 style="font-size:32px">${U[id].n}</h2><p class="mj-sub" style="margin:6px 0 18px">${U[id].d} ${players(id)}, unos ${U[id].time}.</p>
     ${optsHtml(id,cfg)}<h3>Jugar a distancia</h3>${NET?`<label>Tu nombre<input class="mj-in" id="jg-nick" maxlength="14" autocomplete="nickname" value="${esc(cleanName(store.get('mjName','')))}"></label><button class="mj-btn big2" id="jg-new">Crear una sala</button>`
       :`<p class="mj-sub">Las salas funcionan en la web pública del juego. Ahí nadie necesita cuenta.</p><p><a class="mj-btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${WEB}#mesa-${id}">Abrir la web para crear una sala</a></p>`}
@@ -482,18 +489,18 @@ function setup(id){
   bindOpts((k,v)=>{cfg[k]=v;store.set('jgCfg:'+id,cfg);view.querySelectorAll(`[data-o="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',JSON.parse(b.dataset.v)===v))});
   if(NET)$('jg-new').onclick=()=>{const n=cleanName($('jg-nick').value);if(!n)return $('jg-nick').focus();store.set('mjName',n);openRoom(newId(6),true,id)};
   const dn=()=>{$('jg-names').innerHTML=names.map((n,i)=>`<label>Jugador ${i+1}<input class="mj-in" data-j="${i}" maxlength="14" value="${esc(n)}"></label>`).join('');view.querySelectorAll('[data-j]').forEach(e=>e.oninput=()=>names[e.dataset.j]=e.value);if($('jg-add')){$('jg-add').disabled=names.length>=K.max;$('jg-del').disabled=names.length<=2}};dn();
-  if($('jg-add')){$('jg-add').onclick=()=>{names.push('');dn()};$('jg-del').onclick=()=>{names.pop();dn()}}
+  if($('jg-add')){const ok=()=>fit(id,names.length)===names.length;$('jg-add').onclick=()=>{do names.push('');while(!ok());dn()};$('jg-del').onclick=()=>{do names.pop();while(!ok());dn()}}
   $('jg-loc').onclick=()=>{store.set('mjLocal',names.map(cleanName));openLocal(id,names.map((n,i)=>cleanName(n)||`Jugador ${i+1}`))};
   scrollTo({top:0});
 }
 // Pantalla de inicio: elegir juego
 function hub(){
   stop();route='inicio';
-  $('lead').textContent='Un trivial con miles de preguntas y nueve juegos de mesa y cartas. Elige uno, envía el enlace a tus amigos y jugad cada uno desde su móvil, sin cuenta ni instalar nada.';
+  $('lead').textContent='Un trivial con miles de preguntas y otros diecinueve juegos de mesa y de cartas. Elige uno, envía el enlace a tus amigos y jugad cada uno desde su móvil, sin cuenta ni instalar nada.';
   $('topbtns').innerHTML='';
   view.innerHTML=`<div id="jg"><h2 style="font-size:32px;margin-bottom:16px">¿A qué jugamos?</h2>
     <section class="jg-tri"><div><h3>Trivial</h3><p>Lanza el dado, responde y gana porciones en tableros distintos. De 2 a 8 jugadores.</p><div class="jg-row"><button class="cta" data-go="multi">Jugar con amigos</button><button class="ghost" data-go="temas">Practicar preguntas</button></div></div></section>
-    <div class="jg-hub">${IDS.map(id=>`<button data-go="mesa-${id}">${thumb(id)}<span class="t"><b>${U[id].n}</b><span>${U[id].d}</span><small>${players(id)} · ${U[id].time}</small></span></button>`).join('')}</div>
+    ${GRP.map(([t,l])=>`<h3 class="jg-h">${t}</h3><div class="jg-hub">${l.map(id=>`<button data-go="mesa-${id}">${thumb(id)}<span class="t"><b>${U[id].n}</b><span>${U[id].d}</span><small>${players(id)} · ${U[id].time}</small></span></button>`).join('')}</div>`).join('')}
     ${NET?`<form id="jg-join" class="mj-card" style="margin-top:24px;max-width:480px"><label for="jg-cod">¿Tienes un código de sala?</label><div class="mj-row" style="margin-top:-8px"><input class="mj-in" id="jg-cod" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Por ejemplo, K7PXMA"><button class="mj-btn">Entrar</button></div></form>`:''}</div>`;
   view.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=b.dataset.go;try{history.pushState(null,'','#'+t)}catch(e){}go(t)});
   // Las salas del trivial tienen cinco letras y las de los juegos de mesa, seis.

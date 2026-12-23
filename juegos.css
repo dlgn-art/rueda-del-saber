@@ -79,6 +79,33 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 .b-ult .jhand button:not(:disabled){box-shadow:0 0 0 3px #fff;transform:translateY(-3px)}.b-ult .jhand button.sel{transform:translateY(-12px)}
 .jg-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.jg-col button{color:#fff;border:0;border-radius:14px;min-height:60px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;text-shadow:0 1px 2px #0006}.jg-col svg{width:20px}
 .ult{background:#c8352f;margin-bottom:10px}.ult[aria-pressed=true]{background:#1a7a42}
+/* cartas */
+.jg-h{font-size:24px;margin:26px 0 12px}
+.b-car{background:#1f5c42;border-radius:18px;padding:16px 12px;color:#fff}.b-car p{margin:0}.b-car small{display:block;font-size:14px;line-height:1.250}
+.g-poker .b-car{background:#164a33}.g-blackjack .b-car{background:#22365c}.g-siete .b-car{background:#2d5b63}.g-mus .b-car{background:#6d2828}.g-tute .b-car{background:#5b2b4e}.g-mentiroso .b-car{background:#3d3656}.g-chinchon .b-car{background:#1f4d7a}
+.g-brisca #jg-board,.g-tute #jg-board,.g-escoba #jg-board,.g-chinchon #jg-board,.g-cinquillo #jg-board,.g-siete #jg-board,.g-blackjack #jg-board,.g-mentiroso #jg-board,.g-mus #jg-board,.g-poker #jg-board{max-width:none}
+.kc{display:block;width:72px}.kcap{text-align:center;font-weight:700;font-size:15px}
+.krow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.krow.mesa{min-height:112px;margin:12px 0;align-items:center}.krow.five{flex-wrap:nowrap}.krow.five>*{flex:0 1 72px}
+.krow.mini{justify-content:flex-start;gap:4px;margin-top:4px}.krow.mini .kc{width:38px}.krow.mini.ok{border-left:4px solid var(--ok);padding-left:6px}
+.gap{display:grid;place-items:center;aspect-ratio:64/96;border:2px dashed #ffffff50;border-radius:8px}.gap svg{width:70%;opacity:.45}
+.khand{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;padding-top:18px;border-top:1px solid #ffffff30}
+.khand button{width:72px;background:none;border-radius:9px;transition:transform .12s}.khand button:disabled{cursor:default}.khand button:disabled:not(.wait){opacity:.5}
+.khand button:not(:disabled){box-shadow:0 0 0 3px #f4c21f}.khand button.sel{transform:translateY(-12px);box-shadow:0 0 0 4px #fff}
+.b-car .khand+.kcap{margin-top:12px}.kout{opacity:.45}.kpot{text-align:center;font-size:18px}
+.ktop{display:flex;justify-content:center;align-items:center;gap:28px}.ktop small{text-align:center;margin-top:6px}
+.deck{position:relative;width:118px}.deck .kc{width:64px;position:relative;margin-left:auto}.deck .trn{position:absolute;left:10px;top:16px;transform:rotate(-90deg)}.deck .trn:nth-last-child(2){position:relative;transform:none;left:0;top:0;margin:0 auto}
+.tri{display:flex;align-items:center;gap:8px;font-size:17px}.tri svg{width:38px}
+.baza{display:flex;justify-content:center;gap:14px;min-height:140px;align-items:center;margin-top:10px}.baza>div{text-align:center}.baza small{margin-top:5px;overflow-wrap:anywhere;max-width:84px}.baza .kc{width:80px}.baza.old .kc{opacity:.55}.baza.old .won .kc{opacity:1;box-shadow:0 0 0 4px #f4c21f;border-radius:9px}
+.klast{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.pick button{background:none;color:#fff;width:84px;border-radius:10px}.pick button:not(:disabled) .uc{box-shadow:0 0 0 3px #f4c21f;border-radius:9px}.pick button:disabled{cursor:default}
+.kact{margin-bottom:14px}.kpick{padding:6px 12px}.kpick .krow{margin:0}
+.kesc{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.kesc .kc{width:100%}.kesc .gap{border-width:1px;border-radius:5px}
+.kbox{display:grid;justify-items:center;gap:6px;padding:10px;border-radius:14px;position:relative}.kbox em{font:800 20px/1 Fraunces,Georgia,serif}.kbox.cur{background:#ffffff24;box-shadow:0 0 0 2px #f4c21f}.kbox .kc{width:60px}.bank{margin:4px 0 12px}
+.kboxes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;border-top:1px solid #ffffff30;padding-top:12px}
+.pile{position:relative;width:150px;padding-top:112px}.pile span:not(.kc){position:absolute;left:42px;top:4px;transform:rotate(var(--r))}.pile .kc{width:66px}.say{font-size:17px}.say b{display:block;font:800 28px/1.100 Fraunces,Georgia,serif}
+.klan{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.klan div{background:#0003;border-radius:10px;padding:8px 4px}.klan .cur{background:#f4c21f;color:#2a1c00}.b-car .klan small{font-size:13px}
+.kpied{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kpied div{position:relative;overflow:hidden;background:#0003;border-radius:10px;padding:8px 12px 14px}.kpied b{font:800 26px/1 Fraunces,Georgia,serif}.kpied i{position:absolute;left:0;bottom:0;height:7px;background:var(--c);box-shadow:0 0 0 1px #fff6}
+.kres{margin:0 0 14px}.kres small{color:var(--mute)}.ktab{overflow-x:auto}.ktab table{width:100%;border-collapse:collapse}.ktab th,.ktab td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-weight:600}.ktab th:first-child{text-align:left}.ktab thead th{color:var(--mute);font-size:14px}
 /* parchís */
 .b-pch{width:100%;display:block;border-radius:12px}.b-pch rect{stroke:#4a3826;stroke-width:.05}.b-pch polygon{stroke:#4a3826;stroke-width:.05}
 .b-pch text,.pt text{font:600 .5px "Nunito Sans",sans-serif;fill:#0007}
@@ -93,6 +120,7 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 .b-par .fr .ill,.b-par .fr img,.b-par .fr .ill svg{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;pointer-events:none}
 .jg-lock{background:var(--felt);color:#f4efe4;border-radius:18px;min-height:300px;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:24px}.jg-lock h3{font-size:28px}.jg-lock p{margin:0;color:#cfdccf}#jg-board .jg-lock .mj-btn{padding:11px 22px}
 @media(max-width:820px){
+.kc,.khand button{width:60px}.khand{gap:7px}.kesc{gap:3px}.baza{gap:8px}.baza .kc{width:66px}.g-cinquillo .khand button,.g-mentiroso .khand button{width:50px}
 .b-ult .jhand button{width:54px}.b-ult .jtab>*{width:76px}
 .jg-game,.b-flo.two{grid-template-columns:minmax(0,1fr)}.jg-game{gap:16px}.sea.small{max-width:240px}
 .b-par,.b-par.n16{grid-template-columns:repeat(4,1fr);gap:6px}.jg-hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.jg-hub .t{padding:10px 12px 12px}.jg-hub .t span{font-size:14px}.jg-hub b{font-size:19px}
@@ -101,7 +129,7 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 @media(prefers-reduced-motion:no-preference){
 .mv{animation:jgmv .22s ease-out}@keyframes jgmv{from{transform:translate(calc(var(--dx)*100%),calc(var(--dy)*100%))}}
 .fall{animation:jgfall .4s cubic-bezier(.5,0,.8,.6)}@keyframes jgfall{from{transform:translateY(calc(var(--y)*-122%))}}
-.jtop.new .uc{animation:jgnew .25s}@keyframes jgnew{from{transform:translateY(24px);opacity:0}}
+.new>.kc,.kc.new,.jtop.new .uc{animation:jgnew .25s}@keyframes jgnew{from{transform:translateY(24px);opacity:0}}
 .turn.disc{animation:jgturn .35s}@keyframes jgturn{from{transform:scaleX(0)}}
 #jg-pcs .go .hit{animation:jggo .8s ease-in-out infinite alternate}@keyframes jggo{to{fill:#fff3}}
 }
