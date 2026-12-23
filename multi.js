@@ -618,7 +618,7 @@ function panel(g,S){
     }
     card(cvar(q.c),`<span class="chip">${ICO[CATS[q.c].id].replace('<svg','<svg width="18" height="18"')}${esc(catName(q.c))} · ${esc(sub.nombre)}</span>${kind?` <b style="margin-left:6px;display:inline-block">${kind}</b>`:''}
       ${res||g.mode==='local'?'<div style="height:16px"></div>':`<div class="mj-time"><i style="animation-duration:${S.cfg.time}s"></i></div>`}
-      ${show?`<div class="qill">${illHtml(im.img)}${capHtml(im.img)}</div>`:''}<h2>${esc(Q[0])}</h2>
+      ${show?`<div class="qill">${illHtml(im.img)}${res?capHtml(im.img):""}</div>`:''}<h2>${esc(Q[0])}</h2>
       ${helps.length?`<div class="mj-help">${helps.map(w=>`<button data-w="${w}" title="${esc(powD(w,bd))}">${ICO['p_'+w]}${esc(POW[w].n)}</button>`).join('')}</div>`:''}<div class="opts">${q.o.map((j,i)=>{const cut=!res&&q.h.includes(i);const w=res?S.pl.filter(x=>q.a[x.p]===i).map(x=>x.n).join(', '):'';return `<button class="opt ${res&&i===good?'ok':res&&w?'ko':''}" data-o="${i}" ${can&&!cut?'':'disabled'} ${cut?'style="visibility:hidden"':''}><kbd>${i+1}</kbd><span>${esc(Q[1+j])}${w&&g.mode!=='local'?`<br><small>${esc(w)}</small>`:''}</span></button>`}).join('')}</div>
       ${!res&&!can?`<p class="mj-sub" style="margin-top:14px">Responde ${who}.</p>`:''}${!res&&q.kind==='all'&&g.mode!=='local'?'<p class="mj-sub" id="mj-ac" style="margin-top:14px"></p>':''}${v}`);
     P.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{g.ans=null;P.querySelectorAll('button').forEach(x=>x.disabled=true);g.send({t:'pow',w:b.dataset.w})});
