@@ -83,7 +83,7 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 .jg-h{font-size:24px;margin:26px 0 12px}
 .b-car{background:#1f5c42;border-radius:18px;padding:16px 12px;color:#fff}.b-car p{margin:0}.b-car small{display:block;font-size:14px;line-height:1.250}
 .g-poker .b-car{background:#164a33}.g-blackjack .b-car{background:#22365c}.g-siete .b-car{background:#2d5b63}.g-mus .b-car{background:#6d2828}.g-tute .b-car{background:#5b2b4e}.g-mentiroso .b-car{background:#3d3656}.g-chinchon .b-car{background:#1f4d7a}
-.g-brisca #jg-board,.g-tute #jg-board,.g-escoba #jg-board,.g-chinchon #jg-board,.g-cinquillo #jg-board,.g-siete #jg-board,.g-blackjack #jg-board,.g-mentiroso #jg-board,.g-mus #jg-board,.g-poker #jg-board{max-width:none}
+.g-burro #jg-board,.g-pueblo #jg-board,.g-impostor #jg-board,.g-brisca #jg-board,.g-tute #jg-board,.g-escoba #jg-board,.g-chinchon #jg-board,.g-cinquillo #jg-board,.g-siete #jg-board,.g-blackjack #jg-board,.g-mentiroso #jg-board,.g-mus #jg-board,.g-poker #jg-board{max-width:none}
 .kc{display:block;width:72px}.kcap{text-align:center;font-weight:700;font-size:15px}
 .krow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.krow.mesa{min-height:112px;margin:12px 0;align-items:center}.krow.five{flex-wrap:nowrap}.krow.five>*{flex:0 1 72px}
 .krow.mini{justify-content:flex-start;gap:4px;margin-top:4px}.krow.mini .kc{width:38px}.krow.mini.ok{border-left:4px solid var(--ok);padding-left:6px}
@@ -106,6 +106,15 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 .klan{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.klan div{background:#0003;border-radius:10px;padding:8px 4px}.klan .cur{background:#f4c21f;color:#2a1c00}.b-car .klan small{font-size:13px}
 .kpied{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kpied div{position:relative;overflow:hidden;background:#0003;border-radius:10px;padding:8px 12px 14px}.kpied b{font:800 26px/1 Fraunces,Georgia,serif}.kpied i{position:absolute;left:0;bottom:0;height:7px;background:var(--c);box-shadow:0 0 0 1px #fff6}
 .kres{margin:0 0 14px}.kres small{color:var(--mute)}.ktab{overflow-x:auto}.ktab table{width:100%;border-collapse:collapse}.ktab th,.ktab td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-weight:600}.ktab th:first-child{text-align:left}.ktab thead th{color:var(--mute);font-size:14px}
+.g-burro .b-car{background:#5a3f22}.kbur{display:grid;place-items:center;padding:8px 0 4px}
+.kbur button{width:168px;aspect-ratio:1;border-radius:50%;background:#c4292f;color:#fff;font:800 28px/1 Fraunces,Georgia,serif;box-shadow:0 7px 0 #7c1519}.kbur button:not(:disabled):active{transform:translateY(5px);box-shadow:0 2px 0 #7c1519}.kbur button:disabled{opacity:.45;cursor:default}
+.kbur .ya{background:#f4c21f;color:#2a1c00;box-shadow:0 7px 0 #8f6d00;width:220px;font-size:36px}@media(prefers-reduced-motion:no-preference){.kbur .ya:not(:disabled){animation:kya .35s infinite alternate}@keyframes kya{to{transform:scale(1.06)}}}
+.kbl{font:800 30px/1.200 Fraunces,Georgia,serif;margin:0}
+/* grupo */
+.gcar{border-radius:18px;padding:22px 18px;color:#fff;background:#22365c;text-align:center}.gcar p{margin:8px auto 0;max-width:46ch}.gcar h4{font:800 34px/1.100 Fraunces,Georgia,serif;margin:6px 0 0;overflow-wrap:anywhere}.gcar .gic{width:96px;height:96px;margin:0 auto;display:block}
+.gcar.noche{background:#1a2342}.gcar.dia{background:#2d6a86}.gcar.imp{background:#7a1f35}.gcar .glog{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff40;font-size:15px}#jg .gver{background:#ffffff24;color:#fff;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:700;margin-top:14px}
+.gcl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;text-align:left}.gcl li{background:#ffffff1c;border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}.gcl li.cur{box-shadow:0 0 0 2px #f4c21f}.gcl b{overflow-wrap:anywhere}
+.gfin{margin:0;padding:0;list-style:none}.gfin li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.gfin li.no{color:var(--mute)}
 /* parchís */
 .b-pch{width:100%;display:block;border-radius:12px}.b-pch rect{stroke:#4a3826;stroke-width:.05}.b-pch polygon{stroke:#4a3826;stroke-width:.05}
 .b-pch text,.pt text{font:600 .5px "Nunito Sans",sans-serif;fill:#0007}

@@ -188,8 +188,24 @@ U.poker={n:'Póker',time:'30 min',d:'Texas Hold\'em con fichas de juego, sin din
     if(s.ph==='rd'){const w=s.pu.flatMap((v,i)=>v>s.to[i]?[i]:[]);ended(c,w.length?`${esc(names(c,w))} ${w.length>1?'se reparten':'se lleva'} el bote`:'Bote repartido',s.sh?s.h.map((x,i)=>x.length&&!s.fo[i]?`<div class="kres"><b>${esc(c.n(i))}</b> <small>${PH[s.hv[i][0]]}${s.pu[i]?` · recibe ${s.pu[i]}`:''}</small>${row(x,'mini')}</div>`:'').join(''):'<p class="mj-sub">Los demás se han retirado.</p>')}
   }};
 
+/* ---------- El burro ---------- */
+const BUR=n=>[...'BURRO'].map((l,i)=>i<n?l:'·').join(' ');
+U.burro={n:'El burro',time:'10 min',d:'Junta cuatro iguales y pon la mano en el centro antes que nadie.',col,hl:()=>false,
+  rules:['Cada persona tiene cuatro cartas. Todos elegís una <b>a la vez</b> y se la pasáis a quien va detrás en la lista.','Cuando tengas <b>cuatro iguales</b>, pulsa <b>«¡Burro!»</b>. Los demás tienen que pulsarlo también, lo más rápido posible.','Quien llega el último se lleva una letra de la palabra B-U-R-R-O.','Si pulsas sin tener cuatro iguales y nadie lo ha dicho antes, la letra es para ti.','Quien completa la palabra es el burro.'],
+  stat:(s,i)=>`${s.b[i]?BUR(s.b[i]):'sin letras'}${s.ph==='pl'&&s.b[i]<5&&s.c[i]>=0?' · carta elegida':s.ph==='bu'&&s.o.includes(i)?' · mano puesta':''}`,
+  who:(s,c)=>c.end?s.b.some(v=>v>=5)&&s.go===1?`¡${c.n(s.lo)} es el burro!`:'':s.ph==='rd'?'':s.ph==='bu'?'¡Burro!':c.me>=0&&s.b[c.me]<5?s.c[c.me]<0?'Elige una carta':'Esperando a los demás':'Van pasando cartas',
+  note:(s,c)=>{const [k,a]=s.n.split('.');return {burro:`¡${c.n(a)} tiene cuatro iguales!`,falso:`${c.n(a)} ha dicho burro sin tener cuatro iguales.`,tarde:`${c.n(a)} ha llegado tarde.`}[k]||''},
+  hint:c=>c.s.ph==='bu'?'¡Pulsa el botón ya!':c.s.ph==='rd'?'':R.four(c.s.h[c.me])?'¡Tienes cuatro iguales! Pulsa «¡Burro!».':'La que elijas pasa a la siguiente persona.',
+  paint(E,c){
+    const {s,me}=c,h=me>=0?s.h[me]:[],on=c.can&&s.ph==='pl';
+    E.innerHTML=table(s.ph==='rd'?'':`<div class="kbur"><button id="kc-b" class="${s.ph==='bu'?'ya':''}" ${me>=0&&s.b[me]<5&&!c.ui.sent&&s.ph!=='rd'&&!c.end&&!s.o.includes(me)?'':'disabled'}>¡Burro!</button></div>`,
+      s.ph==='rd'?`<p class="kcap">${s.o.length?`Orden: ${list([...s.o,s.lo].map(i=>esc(c.n(i))))}.`:''}</p>${row(s.o.length?s.h[s.o[0]]:s.h[s.lo])}`:h.length?hand(c,h,on?idx(h):[]):'<p class="kcap">Estás mirando la partida.</p>');
+    tap(E,i=>c.send({t:'p',i}));const b=document.getElementById('kc-b');if(b)b.onclick=()=>c.send({t:'b'});
+    if(s.ph==='rd')ended(c,`Letra para ${esc(c.n(s.lo))}`,`<p class="kbl">${BUR(s.b[s.lo])}</p>`)
+  }};
+
 const fan=(bg,l)=>th(bg,l.map((k,i)=>{const n=l.length,a=(i-(n-1)/2);return `<g transform="translate(${80+a*(n>4?25:33)-23} ${14+Math.abs(a)*3}) rotate(${a*7} 23 36)">${(k?card(k):back).replace('<svg','<svg width="46" height="69"')}</g>`}).join(''));
-const TH={brisca:fan('#1f5c42',['o1','o3','cR']),tute:fan('#5b2b4e',['eC','eR','bC','bR']),mus:fan('#7a2a2a',['oR','c3','eR','bR']),escoba:fan('#a65a1e',['o7','cS']),chinchon:fan('#1f4d7a',['e4','e5','e6','e7','eS']),cinquillo:fan('#6b6a1c',['c4','c5','c6']),siete:fan('#2d5b63',['b7','oS']),mentiroso:fan('#3a3350',['','b1','']),poker:fan('#143d2b',['pT','pJ','pQ','pK','pA']),blackjack:fan('#1d2a44',['hA','tK'])};
-const REASON={rondas:'Gana las rondas acordadas.',tute:'Con un tute.',masp:'Tiene más puntos.',chinchon:'Chinchón: siete cartas seguidas del mismo palo.',eliminados:'Es la última persona en juego.',fichasb:'Se cuentan las fichas.',fichasp:'Se queda con todas las fichas.',piedras:'Llega a las piedras acordadas.',ordago:'Gana el órdago.'};
-return {U,TH,REASON};
+const TH={brisca:fan('#1f5c42',['o1','o3','cR']),tute:fan('#5b2b4e',['eC','eR','bC','bR']),mus:fan('#7a2a2a',['oR','c3','eR','bR']),escoba:fan('#a65a1e',['o7','cS']),chinchon:fan('#1f4d7a',['e4','e5','e6','e7','eS']),cinquillo:fan('#6b6a1c',['c4','c5','c6']),siete:fan('#2d5b63',['b7','oS']),mentiroso:fan('#3a3350',['','b1','']),poker:fan('#143d2b',['pT','pJ','pQ','pK','pA']),blackjack:fan('#1d2a44',['hA','tK']),burro:fan('#6a4a2a',['oC','cC','eC','bC'])};
+const REASON={rondas:'Gana las rondas acordadas.',tute:'Con un tute.',masp:'Tiene más puntos.',chinchon:'Chinchón: siete cartas seguidas del mismo palo.',eliminados:'Es la última persona en juego.',fichasb:'Se cuentan las fichas.',fichasp:'Se queda con todas las fichas.',piedras:'Llega a las piedras acordadas.',ordago:'Gana el órdago.',burro:'Ha completado la palabra.',ultimo:'Es la única persona que no es burro.'};
+return {U,TH,REASON,H:{cap,pl,list,acts,ended,tab}};
 };

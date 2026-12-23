@@ -318,5 +318,34 @@ G.poker={min:2,max:8,hidden:1,opts:[{k:'ch',l:'Fichas para empezar',o:[[500,'500
   auto(s){if(s.ph==='rd')return {t:'next'};return {t:s.cb>s.bt[s.t]?'f':'c'}},
   over(s){const l=s.ch.flatMap((c,i)=>c>0?[i]:[]);return s.ph==='rd'&&l.length===1?{w:l,r:'fichasp'}:null}};
 
-Object.assign(R,{ES,FR,num,trickMoves,swapCard,sings,winning,tPts,team,seats,escSets,melds,canClose,cinMoves,val7,valB,bVal,bTop,BETS,mPar,mSum,mR,hasJ,noJ,inLan,lanWin,blind,handBest,hand5,cartaSeats:seats});
+/* ---------- El burro: cuatro iguales y mano al centro ----------
+   ph: pl (todos pasan una carta a la vez), bu (alguien ha dicho burro) y rd. b: letras; c: carta elegida; o: orden de manos. */
+const four=h=>h.length===4&&h.every(k=>k[1]===h[0][1]),burIn=s=>range(s.np,i=>i).filter(i=>s.b[i]<5);
+function burDeal(s){
+  const l=burIn(s);do{const d=deckOf('oceb',mix([...ES]).slice(0,l.length));s.h=range(s.np,i=>l.includes(i)?d.splice(0,4):[])}while(s.h.some(four));
+  s.c=range(s.np,()=>-1);s.o=[];s.lo=-1;s.ph='pl';s.n=''}
+function burLoses(s,i,why){s.b[i]++;s.lo=i;s.n=why+'.'+i;s.ph='rd'}
+G.burro={min:3,max:8,hidden:1,online:1,opts:[{k:'go',l:'La partida termina',o:[[1,'Con el primer burro'],[2,'Cuando solo quede uno']],d:1}],
+  init(np,cfg){const s={np,go:cfg.go,rd:1,b:range(np,()=>0)};burDeal(s);return s},
+  can:(s,i)=>s.ph==='rd'||s.b[i]<5&&(s.ph==='bu'?!s.o.includes(i):s.c[i]<0),
+  act(s,i,a){
+    if(s.ph==='rd'){if(a.t!=='next')return 0;s.rd++;burDeal(s);return 1}
+    const l=burIn(s);if(!l.includes(i))return 0;
+    if(a.t==='b'){
+      if(s.o.includes(i))return 0;
+      if(s.ph==='pl'&&!four(s.h[i])){burLoses(s,i,'falso');return 1}
+      const first=!s.o.length;s.o.push(i);if(first){s.ph='bu';s.n='burro.'+i}
+      if(s.o.length>=l.length-1){burLoses(s,l.find(x=>!s.o.includes(x)),'tarde');return 1}
+      return first?1:2}
+    if(s.ph!=='pl'||a.t!=='p'||s.c[i]>=0||!int(a.i,0,3))return 0;
+    s.c[i]=a.i;if(l.some(x=>s.c[x]<0))return 2;
+    const out=l.map(x=>s.h[x][s.c[x]]);l.forEach((x,j)=>{s.h[x]=s.h[x].filter((_,y)=>y!==s.c[x]);s.h[x].push(out[(j+l.length-1)%l.length])});
+    s.c=range(s.np,()=>-1);s.n='pasan';return 1},
+  auto(s){
+    if(s.ph==='rd')return {t:'next'};const i=range(s.np,x=>x).find(x=>G.burro.can(s,x)),h=s.h[i];if(s.ph==='bu'||four(h))return {t:'b'};
+    const v=h.map(k=>h.filter(x=>x[1]===k[1]).length+rnd(10)/9);return {t:'p',i:v.indexOf(Math.min(...v))}},
+  over(s){
+    if(s.ph!=='rd')return null;const l=burIn(s);if(s.go===1&&l.length<s.np)return {w:l,r:'burro'};return l.length===1?{w:l,r:'ultimo'}:null}};
+
+Object.assign(R,{four,ES,FR,num,trickMoves,swapCard,sings,winning,tPts,team,seats,escSets,melds,canClose,cinMoves,val7,valB,bVal,bTop,BETS,mPar,mSum,mR,hasJ,noJ,inLan,lanWin,blind,handBest,hand5,cartaSeats:seats});
 }

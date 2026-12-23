@@ -4,7 +4,7 @@
 {
 const {illHtml,esc,store,view,go,MON,CUA,credList}=window.RUEDA,R=window.JUEGOS_R,{G:RULES,range}=R;
 const NET=window.RUEDA_NET,WEB='https://dlgn-art.github.io/rueda-del-saber/',BASE=NET?location.href.split('#')[0]:WEB;
-const MAXP=8,PCOL=['#c62f2f','#1f5fae','#117a4b','#7b3fb0','#b8480f','#0f7683','#a3246b','#45505c'];
+const MAXP=12,PCOL=['#c62f2f','#1f5fae','#117a4b','#7b3fb0','#b8480f','#0f7683','#a3246b','#45505c','#7a5c00','#5a3a2a','#3d3a8c','#5f7a12'];
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').trim().slice(0,14);
@@ -271,8 +271,10 @@ const TH={
 };
 const thumb=id=>`<span class="th">${typeof TH[id]==='function'?TH[id]():TH[id]}</span>`;
 const REASON={linea:'Cuatro en raya.',lleno:'El tablero está lleno.',fichas:'Nadie puede jugar más: se cuentan las fichas.',sinmov:'El rival no puede mover.',sinfichas:'El rival se queda sin fichas.',repite:'La posición se ha repetido tres veces.',cincuenta:'Demasiadas jugadas sin capturas.',mate:'Jaque mate.',ahogado:'Rey ahogado.',material:'No quedan piezas para dar mate.',flota:'Toda la flota rival está hundida.',puntos:'Llega a los puntos acordados.',cierre:'La ronda se ha cerrado.',domino:'Se queda sin fichas.',casa:'Todas sus fichas están en la meta.',parejas:'Ya no quedan cartas.',cartas:'Se queda sin cartas.',mazo:'No quedan cartas que robar: gana quien tiene menos.',rinde:'El rival se rinde.',acuerdo:'Tablas de común acuerdo.'};
-if(window.CARTAS){const x=window.CARTAS({R,esc,range,names,CHP,PCOL,th});Object.assign(U,x.U);Object.assign(TH,x.TH);Object.assign(REASON,x.REASON)}
-const IDS=Object.keys(U),GRP=[['Juegos de cartas',['ultima','brisca','mus','chinchon','escoba','tute','cinquillo','mentiroso','siete','poker','blackjack'].filter(k=>U[k])]];GRP.unshift(['Juegos de mesa',IDS.filter(k=>!GRP[0][1].includes(k))]);
+if(window.CARTAS){const x=window.CARTAS({R,esc,range,names,CHP,PCOL,th});Object.assign(U,x.U);Object.assign(TH,x.TH);Object.assign(REASON,x.REASON);
+  if(window.GRUPO){const y=window.GRUPO({R,esc,range,names,PCOL,th,...x.H});Object.assign(U,y.U);Object.assign(TH,y.TH);Object.assign(REASON,y.REASON)}}
+const IDS=Object.keys(U),GRP=[['Juegos de cartas',['ultima','brisca','mus','chinchon','escoba','tute','cinquillo','mentiroso','burro','siete','poker','blackjack'].filter(k=>U[k])]];GRP.unshift(['Juegos de mesa',IDS.filter(k=>!GRP[0][1].includes(k)&&!U[k].grupo)]);
+if(IDS.some(k=>U[k].grupo))GRP.unshift(['Juegos de grupo',IDS.filter(k=>U[k].grupo)]);
 const fit=(id,n)=>Math.min(n,RULES[id].fit?RULES[id].fit(n):RULES[id].max);
 const players=id=>{const g=RULES[id];return g.seats?`${g.seats} jugadores`:g.min===g.max?'2 jugadores':`${g.min} a ${g.max} jugadores`};
 const defaults=id=>Object.fromEntries((RULES[id].opts||[]).map(o=>[o.k,o.d]));
@@ -305,7 +307,7 @@ function Host(saved,local,publish,first){
     people(ps){
       let ch=false;const ids=new Set(ps.map(x=>x.p));
       for(const x of ps){const p=S.pl.find(y=>y.p===x.p);
-        if(!p){if(S.pl.length>=MAXP)continue;const used=new Set(S.pl.map(y=>y.c));S.pl.push({p:x.p,n:x.n,c:range(8,c=>c).find(c=>!used.has(c)),on:1});ch=true}
+        if(!p){if(S.pl.length>=MAXP)continue;const used=new Set(S.pl.map(y=>y.c));S.pl.push({p:x.p,n:x.n,c:range(MAXP,c=>c).find(c=>!used.has(c)),on:1});ch=true}
         else if(!p.on||p.n!==x.n){p.on=1;p.n=x.n;ch=true}}
       // Fuera de la partida, quien se va deja libre su sitio.
       const keep=S.pl.filter(p=>ids.has(p.p)||S.ph!=='lobby'&&S.st.includes(p.p));if(keep.length!==S.pl.length){S.pl=keep;ch=true}
@@ -325,7 +327,7 @@ function norm(x){
   try{
     if(!['lobby','play','end'].includes(x.ph)||!Object.hasOwn(RULES,x.g))return null;const id=v=>/^[A-Z0-9]{1,12}$/.test(v)?v:'';
     const S={k:+x.k||0,ph:x.ph,g:x.g,cfg:okCfg(x.g,x.cfg),st:x.st.map(id),s:clean(x.s),w:clean(x.w),sc:clean(x.sc),dr:+x.dr,no:+x.no||0,
-      pl:x.pl.slice(0,MAXP).map(p=>({p:id(p.p),n:cleanName(p.n)||'Jugador',c:p.c>=0&&p.c<8?p.c|0:0,on:!!p.on}))};
+      pl:x.pl.slice(0,MAXP).map(p=>({p:id(p.p),n:cleanName(p.n)||'Jugador',c:p.c>=0&&p.c<MAXP?p.c|0:0,on:!!p.on}))};
     return S.ph!=='lobby'&&(!S.s||!S.st.length)||S.ph==='end'&&!S.w?null:S;
   }catch(e){return null}
 }
@@ -441,7 +443,7 @@ function draw(g,S,c){
   const B=$('jg-board'),P=$('jg-panel'),X=U[S.g],s=S.s,local=g.mode==='local';c.panel=P;P.innerHTML='';
   // En un solo dispositivo, los juegos con fichas ocultas piden pasar la pantalla antes de enseñarlas.
   const lock=local&&RULES[S.g].hidden&&!c.end&&s.ph!=='rd'&&g.eye!==`${S.no}.${s.rd||0}.${s.ph}.${c.turn}`;
-  const note=X.note(s,c),who=c.end?(S.w.w.length?`¡Gana${S.w.w.length>1?'n':''} ${names(c,S.w.w)}!`:'Empate'):s.ph==='rd'?'Fin de la ronda':s.ph==='put'?local?`Flota de ${c.n(c.turn)}`:'Colocad vuestras flotas':c.me>=0&&!local&&RULES[S.g].can(s,c.me)?'Te toca':`Turno de ${c.n(c.turn)}`;
+  const note=X.note(s,c),who=X.who?.(s,c)||(c.end?(S.w.w.length?`¡Gana${S.w.w.length>1?'n':''} ${names(c,S.w.w)}!`:'Empate'):s.ph==='rd'?'Fin de la ronda':s.ph==='put'?local?`Flota de ${c.n(c.turn)}`:'Colocad vuestras flotas':c.me>=0&&!local&&RULES[S.g].can(s,c.me)?'Te toca':`Turno de ${c.n(c.turn)}`);
   $('jg-who').textContent=who;
   $('jg-hint').textContent=bar(c.end?REASON[S.w.r]:note,c.end?'':lock?'':c.can?X.hint(c):c.me<0?'Estás mirando la partida.':'');
   if(lock){
@@ -453,7 +455,7 @@ function draw(g,S,c){
     P.insertAdjacentHTML('afterbegin',`<div class="mj-card" style="margin-bottom:14px"><h3 style="font-size:28px">${esc(who)}</h3><p class="mj-sub">${REASON[S.w.r]||''}</p>${wins?`<p>Victorias: ${wins}</p>`:''}${g.host?`<button class="mj-btn big2" id="jg-re">Otra partida</button><button class="mj-btn alt" id="jg-lb" style="width:100%;margin-top:10px">Elegir otro juego</button>`:'<p class="mj-sub">Quien creó la sala puede empezar otra partida.</p>'}</div>`);
     if($('jg-re')){$('jg-re').onclick=()=>g.host.start();$('jg-lb').onclick=()=>local?(stop(),go('inicio')):g.host.lobby()}
   }
-  $('jg-pl').innerHTML=`<ul class="pls">${S.st.map((id,i)=>{const p=S.pl.find(x=>x.p===id);return `<li class="${!c.end&&i===c.turn&&s.ph!=='put'?'turn':''} ${p?.on?'':'off'}"><span class="av jg-av" style="background:${X.col(s,i)}"></span><span class="nm">${esc(c.n(i))}${!local&&id===PID?' (tú)':''}<small>${X.stat(s,i)}${p?.on?'':' · desconectado'}</small></span>${S.sc[id]?`<small title="Victorias">${S.sc[id]} ★</small>`:''}</li>`}).join('')}</ul>${S.pl.length>S.st.length?`<p class="mj-sub" style="margin-top:8px">Miran: ${S.pl.filter(p=>!S.st.includes(p.p)).map(p=>esc(p.n)).join(', ')}</p>`:''}`;
+  $('jg-pl').innerHTML=`<ul class="pls">${S.st.map((id,i)=>{const p=S.pl.find(x=>x.p===id);return `<li class="${!c.end&&(X.hl?X.hl(s,i):i===c.turn&&s.ph!=='put')?'turn':''} ${p?.on?'':'off'}"><span class="av jg-av" style="background:${X.col(s,i)}"></span><span class="nm">${esc(c.n(i))}${!local&&id===PID?' (tú)':''}<small>${X.stat(s,i)}${p?.on?'':' · desconectado'}</small></span>${S.sc[id]?`<small title="Victorias">${S.sc[id]} ★</small>`:''}</li>`}).join('')}</ul>${S.pl.length>S.st.length?`<p class="mj-sub" style="margin-top:8px">Miran: ${S.pl.filter(p=>!S.st.includes(p.p)).map(p=>esc(p.n)).join(', ')}</p>`:''}`;
   const A=$('jg-act'),K=RULES[S.g],bt=[];
   if(S.ph==='play'&&c.me>=0&&!g.ui.sent){
     if(['ajedrez','damas'].includes(S.g))bt.push(local?['draw','Acordar tablas']:S.dr>=0&&S.dr===1-c.me?['draw','Aceptar tablas']:S.dr===c.me?['','Tablas ofrecidas']:['draw','Ofrecer tablas']);
@@ -478,17 +480,18 @@ function askName(code,asHost){
 // Página de un juego: crear sala o jugar en este dispositivo
 function setup(id){
   stop();setHash('mesa-'+id);document.body.classList.add('mj');const K=RULES[id],cfg=okCfg(id,store.get('jgCfg:'+id,{}));
-  let names=store.get('mjLocal',['','']).slice(0,K.max).map(cleanName);while(names.length<2)names.push('');names.length=fit(id,names.length);
+  let names=store.get('mjLocal',['','']).slice(0,K.max).map(cleanName);while(names.length<K.min)names.push('');names.length=fit(id,names.length);
   view.innerHTML=`<div id="jg"><button class="back" id="jg-all">← Todos los juegos</button><div class="mj-hero"><div class="mj-card"><h2 style="font-size:32px">${U[id].n}</h2><p class="mj-sub" style="margin:6px 0 18px">${U[id].d} ${players(id)}, unos ${U[id].time}.</p>
     ${optsHtml(id,cfg)}<h3>Jugar a distancia</h3>${NET?`<label>Tu nombre<input class="mj-in" id="jg-nick" maxlength="14" autocomplete="nickname" value="${esc(cleanName(store.get('mjName','')))}"></label><button class="mj-btn big2" id="jg-new">Crear una sala</button>`
       :`<p class="mj-sub">Las salas funcionan en la web pública del juego. Ahí nadie necesita cuenta.</p><p><a class="mj-btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${WEB}#mesa-${id}">Abrir la web para crear una sala</a></p>`}
-    <h3>En este mismo dispositivo</h3><p class="mj-sub">${K.hidden?'Os vais pasando el móvil. Antes de cada turno la pantalla se tapa para que nadie vea el juego de los demás.':'Os vais pasando el móvil o jugáis juntos delante de la pantalla.'}</p>
-    <div id="jg-names"></div>${K.max>2?'<div class="mj-seg"><button id="jg-add">Añadir jugador</button><button id="jg-del">Quitar jugador</button></div>':''}<button class="mj-btn big2" id="jg-loc">Empezar aquí</button></div>
+    ${K.online?'<p class="mj-sub" style="margin-top:16px">Cada persona necesita su propio móvil: hay que ser rápido y todos jugáis a la vez.</p></div>':`<h3>En este mismo dispositivo</h3><p class="mj-sub">${K.hidden?'Os vais pasando el móvil. Antes de cada turno la pantalla se tapa para que nadie vea el juego de los demás.':'Os vais pasando el móvil o jugáis juntos delante de la pantalla.'}</p>
+    <div id="jg-names"></div>${K.max>2?'<div class="mj-seg"><button id="jg-add">Añadir jugador</button><button id="jg-del">Quitar jugador</button></div>':''}<button class="mj-btn big2" id="jg-loc">Empezar aquí</button></div>`}
     <div><div class="jg-big">${thumb(id)}</div><div class="mj-card" style="margin-top:20px">${rulesHtml(id)}</div></div></div></div>`;
   $('jg-all').onclick=()=>go('inicio');
   bindOpts((k,v)=>{cfg[k]=v;store.set('jgCfg:'+id,cfg);view.querySelectorAll(`[data-o="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',JSON.parse(b.dataset.v)===v))});
   if(NET)$('jg-new').onclick=()=>{const n=cleanName($('jg-nick').value);if(!n)return $('jg-nick').focus();store.set('mjName',n);openRoom(newId(6),true,id)};
-  const dn=()=>{$('jg-names').innerHTML=names.map((n,i)=>`<label>Jugador ${i+1}<input class="mj-in" data-j="${i}" maxlength="14" value="${esc(n)}"></label>`).join('');view.querySelectorAll('[data-j]').forEach(e=>e.oninput=()=>names[e.dataset.j]=e.value);if($('jg-add')){$('jg-add').disabled=names.length>=K.max;$('jg-del').disabled=names.length<=2}};dn();
+  if(K.online){scrollTo({top:0});return}
+  const dn=()=>{$('jg-names').innerHTML=names.map((n,i)=>`<label>Jugador ${i+1}<input class="mj-in" data-j="${i}" maxlength="14" value="${esc(n)}"></label>`).join('');view.querySelectorAll('[data-j]').forEach(e=>e.oninput=()=>names[e.dataset.j]=e.value);if($('jg-add')){$('jg-add').disabled=names.length>=K.max;$('jg-del').disabled=names.length<=K.min}};dn();
   if($('jg-add')){const ok=()=>fit(id,names.length)===names.length;$('jg-add').onclick=()=>{do names.push('');while(!ok());dn()};$('jg-del').onclick=()=>{do names.pop();while(!ok());dn()}}
   $('jg-loc').onclick=()=>{store.set('mjLocal',names.map(cleanName));openLocal(id,names.map((n,i)=>cleanName(n)||`Jugador ${i+1}`))};
   scrollTo({top:0});
@@ -496,7 +499,7 @@ function setup(id){
 // Pantalla de inicio: elegir juego
 function hub(){
   stop();route='inicio';
-  $('lead').textContent='Un trivial con miles de preguntas y otros diecinueve juegos de mesa y de cartas. Elige uno, envía el enlace a tus amigos y jugad cada uno desde su móvil, sin cuenta ni instalar nada.';
+  $('lead').textContent='Un trivial con miles de preguntas y otros veintidós juegos de mesa, de cartas y de grupo. Elige uno, envía el enlace a tus amigos y jugad cada uno desde su móvil, sin cuenta ni instalar nada.';
   $('topbtns').innerHTML='';
   view.innerHTML=`<div id="jg"><h2 style="font-size:32px;margin-bottom:16px">¿A qué jugamos?</h2>
     <section class="jg-tri"><div><h3>Trivial</h3><p>Lanza el dado, responde y gana porciones en tableros distintos. De 2 a 8 jugadores.</p><div class="jg-row"><button class="cta" data-go="multi">Jugar con amigos</button><button class="ghost" data-go="temas">Practicar preguntas</button></div></div></section>
