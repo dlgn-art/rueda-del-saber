@@ -8,18 +8,44 @@ const NET=window.RUEDA_NET,WEB='https://dlgn-art.github.io/rueda-del-saber/';
 const BASE=NET?location.href.split('#')[0]:WEB;
 const MAXP=8,STREAK=3,MAXT=3,DUR={move:60,roll:60,pick:60,res:9};
 const PCOL=['#c62f2f','#1f5fae','#117a4b','#7b3fb0','#b8480f','#0f7683','#a3246b','#45505c'];
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=n=>Math.floor(Math.random()*n);
+const mod=(i,n)=>((i%n)+n)%n;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- Tableros ----------
    ring: circuito; se elige sentido y se ganan porciones. Sin ring: recorrido de salida a meta. */
 const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 const loop=s=>range(4*(s-1),i=>i<s?[0,i]:i<2*s-1?[i-s+1,s-1]:i<3*s-2?[s-1,3*s-3-i]:[4*s-4-i,0]);
 function build(o){
-  const n=o.cells.length,sq=Array(n).fill(null);
+  const n=(o.pts||o.cells).length,sq=Array(n).fill(null);
   (o.hq||[]).forEach((p,c)=>sq[p]={t:'hq',c});
   for(const t in o.sp)[].concat(o.sp[t]).forEach(p=>sq[p]=typeof p==='number'?{t}:null);
   for(const i in o.at||{})sq[i]=o.at[i];
   let c=1;for(let i=0;i<n;i++)if(!sq[i]){while([sq[i-1],sq[(i+1)%n]].some(s=>s?.c===c%6))c++;sq[i]={t:'cat',c:c%6};c++}
-  return {...o,n,sq};
+  // Geometría en unidades de casilla: centro de cada una, ancho y alto del plano, y alto de la franja del dado.
+  const W=o.W||o.size,H=o.H||(o.strip?o.size-1:o.size),xy=o.pts||o.cells.map(([r,c])=>[c+.5,r+.5]);
+  const b={...o,n,sq,W,H,xy};
+  b.near=i=>b.adj?b.adj[i]:b.ring?[mod(i+1,n),mod(i-1,n)]:i<n-1?[i+1]:[];
+  if(!b.ring){ // pasos que faltan hasta la meta por el camino más corto, y casilla anterior
+    b.rem=Array(n).fill(99);b.prev=Array(n).fill(0);b.rem[n-1]=0;
+    for(let k=0;k<n;k++)for(let i=0;i<n;i++)b.near(i).forEach(j=>{if(b.rem[j]+1<b.rem[i])b.rem[i]=b.rem[j]+1});
+    for(let i=n-1;i>=0;i--)b.near(i).forEach(j=>{b.prev[j]=i});
+  }
+  return b;
 }
+// Casillas a las que se puede llegar con n pasos sin dar media vuelta. stop: casilla en la que se puede parar antes.
+function moves(b,pos,n,stop=-1){
+  const out=new Map(),end=b.ring?stop:b.n-1;
+  const go=(i,from,path)=>{
+    if(path.length===n||path.length&&i===end){if(!out.has(i))out.set(i,path);return}
+    b.near(i).forEach(j=>{if(j!==from)go(j,i,[...path,j])});
+  };
+  go(pos,-1,[]);return [...out].map(([to,path])=>({to,path}));
+}
+function dist(b,a,z){const d=Array(b.n).fill(-1);d[a]=0;for(const q=[a];q.length;){const i=q.shift();if(i===z)return d[i];b.near(i).forEach(j=>{if(d[j]<0){d[j]=d[i]+1;q.push(j)}})}return 99}
+const back=(b,i,k)=>{while(k-->0&&i>0)i=b.prev[i];return i};
 const inner=(s,k)=>loop(s-2*k).map(([r,c])=>[r+k,c+k]);
 const OCAS=[5,9,14,18,23,27,32,36,41,45,50,54,59,63];
 // Poderes: se ganan acertando en su casilla y se guardan hasta usarlos. when: 'roll' antes de tirar, 'q' ante una pregunta, '' automático.
@@ -32,6 +58,17 @@ const POW={doble:{n:'Dado doble',when:'roll',d:'El dado de esta tirada cuenta el
  escudo:{n:'Escudo',when:'',d:'Se gasta solo y te protege del siguiente poder que usen contra ti.'}};
 const MAXH=3,powD=(w,b)=>typeof POW[w].d==='function'?POW[w].d(b):POW[w].d;
 const pow=m=>Object.fromEntries(Object.entries(m).map(([i,w])=>[i,{t:'pow',w,i:'p_'+w,n:POW[w].n}]));
+// Trazados dibujados con puntos (no en cuadrícula)
+const circ=(n,cx,cy,rad,a0=-90)=>range(n,i=>{const a=(a0+i*360/n)*Math.PI/180;return [cx+Math.cos(a)*rad,cy+Math.sin(a)*rad]});
+const graph=(n,...paths)=>{const a=range(n,()=>[]);paths.forEach(p=>p.forEach((x,i)=>{if(i){a[p[i-1]].push(x);a[x].push(p[i-1])}}));return a};
+const arrows=(n,...paths)=>{const a=range(n,()=>[]);paths.forEach(p=>p.forEach((x,i)=>{if(i)a[p[i-1]].push(x)}));return a};
+// Lazo en forma de ocho con las casillas a la misma distancia: centro y luego n-1 por cada lado
+const eight=(n,cx,cy,a,k)=>{
+  const P=range(4001,i=>{const t=Math.PI/2+i*2*Math.PI/4000,s=Math.sin(t),c=Math.cos(t);return [cx+a*c/(1+s*s),cy+a*k*s*c/(1+s*s)]}),L=[0];
+  for(let i=1;i<=4000;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  const all=range(2*n,i=>P[L.findIndex(l=>l>=L[4000]*i/(2*n))]);return all.filter((_,i)=>i!==n);
+};
+const seq=(a,b)=>range(b-a+1,i=>a+i);
 const at=(t,m)=>Object.fromEntries(Object.entries(m).map(([a,to])=>[a,{t,to}]));
 const B={
  expres:build({name:'Exprés',time:'10 min',desc:'Circuito corto con las porciones muy juntas.',ring:1,size:6,cells:loop(6),hq:[0,3,7,10,13,17],sp:{again:5,wild:8,dbl:12,all:15},at:pow({2:'mitad',9:'quitar',16:'doble'})}),
@@ -45,14 +82,38 @@ const B={
   cells:range(42,i=>{const r=Math.floor(i/7),c=i%7;return [5-r,r%2?6-c:c]}),sp:{all:10,wild:18,dbl:5,again:23,duel:30,steal:35,skip:33},
   at:{0:{t:'ini'},41:{t:'end'},...at('up',{2:11,7:20,15:26,22:34,28:38}),...at('down',{13:4,19:8,25:12,32:17,36:24,39:29}),...pow({3:'doble',9:'quitar',14:'mitad',21:'cambio',27:'congelar',31:'escudo',37:'otra'})}})
 };
+Object.assign(B,{
+ rueda:build({name:'Rueda clásica',time:'25 min',desc:'Un anillo con seis radios. Con las porciones completas, vuelve al centro para la pregunta final.',ring:1,W:13,H:13,st:4.5,center:60,
+  pts:[...circ(36,6.5,6.5,5.95),...[].concat(...range(6,k=>range(4,j=>circ(6,6.5,6.5,4.85-j*1.1)[k]))),[6.5,6.5]],
+  adj:graph(61,[...seq(0,35),0],...range(6,k=>[k*6,...seq(36+k*4,39+k*4),60])),hq:[0,6,12,18,24,30],
+  sp:{again:[3,15,27],all:[9,33],duel:21,dbl:[38,50],steal:44,wild:56},
+  at:{60:{t:'centro'},...pow({4:'doble',10:'quitar',16:'mitad',22:'congelar',28:'cambio',34:'otra',37:'escudo',49:'doble'})}}),
+ orbitas:build({name:'Órbitas',time:'15 min',desc:'Dos anillos unidos por tres cohetes: cambia de órbita para acortar camino.',ring:1,W:12,H:12,st:4.2,
+  pts:[...circ(30,6,6,5.45),...circ(15,6,6,2.85),...circ(3,6,6,4.15)],
+  adj:graph(48,[...seq(0,29),0],[...seq(30,44),30],[0,45,30],[10,46,35],[20,47,40]),hq:[5,15,25,32,37,42],
+  sp:{again:[45,46,47],all:[12,34],wild:[2,39],steal:22,duel:[8,44],skip:18,fly:28},
+  at:pow({4:'doble',13:'mitad',17:'quitar',24:'cambio',27:'escudo',31:'congelar',36:'otra',41:'doble'})}),
+ ocho:build({name:'El Ocho',time:'15 min',desc:'Dos circuitos que se cruzan en el centro: elige por cuál seguir en cada cruce.',ring:1,W:14.6,H:8.4,st:5,
+  pts:eight(20,7.3,4.2,6.75,1.55),
+  adj:graph(39,[0,...seq(1,19),0],[0,...seq(20,38),0]),hq:[4,10,16,23,29,35],
+  sp:{again:0,all:[7,32],wild:26,dbl:[13,20],duel:[2,37]},at:pow({6:'quitar',9:'mitad',14:'doble',18:'escudo',22:'congelar',28:'otra',33:'cambio'})}),
+ montana:build({name:'Montaña',time:'15 min',desc:'Sube a la cima. En cada cruce eliges: atajo corto y peligroso, o camino largo con poderes.',W:8.4,H:9.2,st:2.9,
+  pts:[[0,8],[1,8],[2,8],[3,8],[4,8],[4,7],[4,6],[5,8],[6,8],[6,7],[6,6],[6,5],[5,5],[4,5],[3,5],[2,5],[2,4],[2,3],[1,5],[0,5],[0,4],[0,3],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[5,1],[6,2],[7,2],[7,1],[7,0],[6,0],[5,0]].map(([x,y])=>[x+.7,y+.6]),
+  adj:arrows(35,seq(0,6),[6,13],[4,...seq(7,13)],seq(13,17),[17,24],[15,...seq(18,24)],seq(24,28),[28,34],[27,...seq(29,34)]),
+  sp:{again:[8,20,31],all:[2,25],wild:14},
+  at:{0:{t:'ini'},34:{t:'end',n:'Cima'},5:{t:'down',to:1,n:'Alud',i:'alud'},6:{t:'lock',n:'Grieta'},16:{t:'down',to:7,n:'Alud',i:'alud'},17:{t:'down',to:13,n:'Alud',i:'alud'},28:{t:'down',to:15,n:'Alud',i:'alud'},
+   ...pow({3:'escudo',7:'doble',10:'quitar',11:'mitad',18:'cambio',21:'congelar',23:'doble',29:'otra',32:'quitar'})}}),
+ sprint:build({name:'Sprint',time:'5 min',desc:'Carrera de 20 casillas para una partida rápida.',size:5,strip:1,cells:range(20,i=>{const r=Math.floor(i/5),c=i%5;return [3-r,r%2?4-c:c]}),
+  sp:{again:6,duel:13,dbl:3},at:{0:{t:'ini'},19:{t:'end'},...at('down',{17:9}),...pow({4:'doble',8:'quitar',11:'mitad',15:'congelar'})}})
+});
 const board=S=>B[S.cfg.b];
-const SP={again:'Tira otra vez',all:'Responden todos',wild:'Comodín',fly:'Vuelo',dbl:'Dos impulsos',steal:'Robo',duel:'Duelo',skip:'Descanso',portal:'Portal',oca:'Oca',puente:'Puente',lock:'Cárcel',up:'Escalera',down:'Tobogán',ini:'Salida',end:'Meta'};
+const SP={again:'Tira otra vez',all:'Responden todos',wild:'Comodín',fly:'Vuelo',dbl:'Dos impulsos',steal:'Robo',duel:'Duelo',skip:'Descanso',portal:'Portal',oca:'Oca',puente:'Puente',lock:'Cárcel',up:'Escalera',down:'Tobogán',ini:'Salida',end:'Meta',centro:'Centro'};
 const SPD={again:'Vuelves a lanzar el dado sin responder.',all:'La misma pregunta para toda la mesa. Quien acierta gana un impulso.',wild:'Eliges la categoría de la pregunta.',fly:'Saltas a la casilla de porción más cercana que te falte.',
  dbl:'Si aciertas, ganas dos impulsos.',steal:'Si aciertas, quitas un impulso a cada rival.',skip:'Pierdes lo que te queda de turno.',portal:'Te lleva al otro portal y tiras otra vez.',
  oca:'De oca a oca: saltas a la siguiente y tiras otra vez.',puente:'Cruzas hasta la casilla 12 y tiras otra vez.',lock:'Te quedas dentro. En tu próximo turno, acierta una pregunta para salir y seguir tirando.',
- up:'Si aciertas, subes hasta el final de la escalera.',down:'Si fallas, bajas por el tobogán.',ini:'Aquí empieza el recorrido.',end:'Pregunta final. Si aciertas, ganas; si fallas, retrocedes 6 casillas.'};
+ up:'Si aciertas, subes hasta el final de la escalera.',down:'Si fallas, bajas por el tobogán.',ini:'Aquí empieza el recorrido.',centro:'Eliges la categoría. Con las porciones completas, aquí se responde la pregunta final.',end:'Pregunta final. Si aciertas, ganas; si fallas, retrocedes 6 casillas.'};
 const duelTxt=b=>`Respondéis tú y quien va en cabeza. Si aciertas solo tú, ${b.ring?'le robas una porción que te falte (o ganas un impulso)':'retrocede 5 casillas'}. Si acierta solo tu rival, gana un impulso.`;
-const sqDesc=(b,s)=>s.t==='hq'?'Si aciertas, ganas la porción.':s.t==='cat'?'Pregunta normal.':s.t==='duel'?duelTxt(b):s.t==='pow'?`Si aciertas, te llevas este poder. ${powD(s.w,b)}`:s.i==='maze'?'Si fallas, te pierdes y vuelves a la casilla 30.':s.i==='skull'?'Si fallas, vuelves a la salida.':SPD[s.t];
+const sqDesc=(b,s)=>s.t==='hq'?'Si aciertas, ganas la porción.':s.t==='cat'?'Pregunta normal.':s.t==='duel'?duelTxt(b):s.t==='pow'?`Si aciertas, te llevas este poder. ${powD(s.w,b)}`:s.i==='maze'?'Si fallas, te pierdes y vuelves a la casilla 30.':s.i==='alud'?`Si fallas, el alud te arrastra hasta la casilla ${s.to}.`:s.i==='skull'?'Si fallas, vuelves a la salida.':SPD[s.t];
 const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO={
  historia:ico('<path d="M3 9l9-6 9 6zM5 20h14M3 22h18M7 9v11M12 9v11M17 9v11"/>'),
@@ -84,15 +145,8 @@ const ICO={
  p_mitad:ico('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M16 8v8"/>'),
  p_otra:ico('<path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.300-1.500 2.300M12 18h.01M3 12a9 9 0 0 1 9-9M21 12a9 9 0 0 1-9 9"/>'),
  p_escudo:ico('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>'),
+ alud:ico('<path d="M3 20L10 7l4 6 2-3 5 10zM15 3h.01M19 5h.01M17 7.500h.01"/>'),centro:ico('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/>'),
  ini:ico('<path d="M7 4l12 8-12 8z"/>'),end:ico('<path d="M5 22V3M5 4h14l-3 4 3 4H5"/>')};
-const $=id=>document.getElementById(id);
-const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const rnd=n=>Math.floor(Math.random()*n);
-const mod=(i,n)=>((i%n)+n)%n;
-// Casilla a la que se llega: en un recorrido no se pasa de la meta.
-const dest=(b,pos,d,n)=>b.ring?mod(pos+d*n,b.n):Math.min(b.n-1,pos+n);
-const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const bits=w=>{let n=0;for(let i=0;i<6;i++)n+=w>>i&1;return n};
 const catName=c=>CATS[c].nombre,cvar=c=>`var(--c-${CATS[c].id})`;
 const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').trim().slice(0,14);
@@ -101,6 +155,11 @@ let PID=store.get('mjPid',null);if(!/^[A-Z0-9]{10}$/.test(PID||'')){PID=newId(10
 const hasHard=CATS.some(c=>c.subs.some(s=>s.preguntas.length>100));
 
 /* ---------- Reglas: solo las ejecuta el anfitrión ---------- */
+// Tiene las porciones (y está en el centro si el tablero lo pide), o ha llegado a la meta
+const pies=(S,p)=>board(S).ring&&bits(p.w)>=S.cfg.goal;
+const ready=(S,p)=>{const b=board(S);return b.ring?pies(S,p)&&(b.center==null||p.pos===b.center):p.pos===b.n-1};
+const stopAt=(S,p)=>pies(S,p)?board(S).center??-1:-1;
+const ahead=S=>(a,b)=>board(S).ring?bits(b.w)-bits(a.w):board(S).rem[a.pos]-board(S).rem[b.pos];
 function Host(saved,local,publish){
   let S=saved?.S,used=new Set(saved?.used||[]),due=0,offAt=0,created=saved?.created||Date.now();
   if(!S)S={k:rnd(1e9),ph:'lobby',pl:[],tn:0,st:0,die:0,mv:null,q:null,cfg:{b:'clasico',goal:3,dif:'todas',time:30}};
@@ -109,9 +168,9 @@ function Host(saved,local,publish){
   const cur=()=>S.pl[S.tn];
   const out=()=>publish(S,{S,used:[...used],created});
   const phase=(ph,extra=0)=>{S.k++;S.ph=ph;const d=ph==='q'?S.cfg.time+3:DUR[ph];due=d&&!local?Date.now()+(d+extra)*1000:0};
-  const full=p=>board(S).ring?bits(p.w)>=S.cfg.goal:p.pos===board(S).n-1;
-  const lead=()=>S.pl.filter(x=>x.on&&x.p!==cur().p).sort((a,b)=>board(S).ring?bits(b.w)-bits(a.w):b.pos-a.pos)[0];
-  const jump=(p,to)=>{S.mv={id:S.k,p:p.p,from:p.pos,d:1,n:0,fly:to};p.pos=to};
+  const full=p=>ready(S,p);
+  const lead=()=>S.pl.filter(x=>x.on&&x.p!==cur().p).sort(ahead(S))[0];
+  const jump=(p,to)=>{S.mv={id:S.k,p:p.p,path:[],fly:to};p.pos=to};
   function ask(kind,c,extra=0){
     // cfg.tp[c] marca los temas descartados de cada categoría.
     const list=(topics,level)=>{const l=[];CATS[c].subs.forEach((s,si)=>{if(topics&&S.cfg.tp[c]>>si&1)return;s.preguntas.forEach((_,i)=>{
@@ -129,10 +188,12 @@ function Host(saved,local,publish){
       case 'oca':case 'puente':case 'portal':go(s.to);return phase('roll',extra+1);
       case 'skip':pass();S.note.unshift('skip.'+p.p);return;
       case 'lock':p.lock=1;pass();S.note.unshift('lock.'+p.p);return;
+      case 'centro':return phase(ready(S,p)?'roll':'pick',extra);
       case 'wild':return phase('pick',extra);
       case 'fly':{
-        const far=c=>Math.min(mod(b.hq[c]-p.pos,b.n),mod(p.pos-b.hq[c],b.n));
+        const far=c=>dist(b,p.pos,b.hq[c]);
         const c=[0,1,2,3,4,5].filter(c=>!(p.w>>c&1)).sort((x,y)=>far(x)-far(y))[0];
+        if(c==null)return phase('roll',extra);
         go(b.hq[c]);return ask('hq',c,extra+1);
       }
       case 'hq':return ask(p.w>>s.c&1?'cat':'hq',s.c,extra);
@@ -168,7 +229,7 @@ function Host(saved,local,publish){
       S.note.push(`${w}.${p.p}${x?'.'+x.p:''}`);
       if(w==='doble')S.x2=1;
       if(w==='congelar')x.fz=1;
-      if(w==='quitar'){if(b.ring)x.w&=~(1<<mix([0,1,2,3,4,5].filter(c=>x.w>>c&1))[0]);else{x.pos=Math.max(0,x.pos-6);x.lock=0}}
+      if(w==='quitar'){if(b.ring)x.w&=~(1<<mix([0,1,2,3,4,5].filter(c=>x.w>>c&1))[0]);else{x.pos=back(b,x.pos,6);x.lock=0}}
       if(w==='cambio'){[p.pos,x.pos]=[x.pos,p.pos];p.lock=x.lock=0}
     }
     phase('roll');return true;
@@ -184,12 +245,12 @@ function Host(saved,local,publish){
     if(q.kind==='lock'&&yes)p.lock=0;
     if(q.kind==='steal'&&yes)S.pl.forEach(x=>{if(x!==p&&x.t>0){x.t--;gain(p,1)}});
     if(q.kind==='up'&&yes||q.kind==='down'&&!yes)q.to=to;
-    if(q.kind==='fin'&&!yes&&!b.ring)q.to=b.n-7;
+    if(q.kind==='fin'&&!yes&&!b.ring)q.to=back(b,b.n-1,6);
     if(q.kind==='duel'){
       const v=S.pl.find(x=>x.p===q.v),vy=q.ok.includes(q.v);
       if(yes&&!vy&&v){
         const c=[0,1,2,3,4,5].find(c=>v.w>>c&1&&!(p.w>>c&1));
-        if(!b.ring){v.pos=Math.max(0,v.pos-5);v.lock=0;q.fx='back'}
+        if(!b.ring){v.pos=back(b,v.pos,5);v.lock=0;q.fx='back'}
         else if(c!=null){v.w&=~(1<<c);p.w|=1<<c;q.won=c;q.fx='rob'}
         else{gain(p,1);q.fx='win'}
       }else if(vy&&!yes&&v){gain(v,1);q.fx='rival'}else q.fx='tie';
@@ -210,7 +271,7 @@ function Host(saved,local,publish){
   function start(){
     const on=S.pl.filter(p=>p.on);if(on.length<2)return;
     const b=board(S);
-    S.pl=mix(on).map((p,i)=>({...p,pos:b.ring?b.hq[Math.floor(i*6/on.length)]:0,w:0,t:1,lock:0,fz:0,h:[]}));
+    S.pl=mix(on).map((p,i)=>({...p,pos:b.center??(b.ring?b.hq[Math.floor(i*6/on.length)]:0),w:0,t:1,lock:0,fz:0,h:[]}));
     S.tn=0;S.st=0;S.die=0;S.mv=null;S.q=null;S.win='';S.note=[];S.x2=0;S.pu=0;phase('roll');out();
   }
   return {
@@ -229,8 +290,8 @@ function Host(saved,local,publish){
       if(S.ph==='roll'&&a.t==='roll'){
         S.note=[];if(p.lock)ask('lock',rnd(6));else if(full(p))ask('fin',rnd(6));else{S.die=1+rnd(6);S.mv=null;phase('move')}
       }else if(S.ph==='move'&&a.t==='mv'){
-        const bd=board(S),d=bd.ring&&a.d===-1?-1:1,b=a.b&&p.t>0?1:0,tot=S.die*(S.x2?2:1)+b,n=bd.ring?tot:Math.min(tot,bd.n-1-p.pos);
-        p.t-=b;S.x2=0;S.pu=0;S.mv={id:S.k,p:p.p,from:p.pos,d,n,fly:-1};p.pos=dest(bd,p.pos,d,n);land(p,2+n*.18);
+        const b=a.b&&p.t>0?1:0,m=moves(board(S),p.pos,S.die*(S.x2?2:1)+b,stopAt(S,p)).find(x=>x.to===a.to);if(!m)return;
+        p.t-=b;S.x2=0;S.pu=0;S.mv={id:S.k,p:p.p,path:m.path,fly:-1};p.pos=m.to;land(p,2+m.path.length*.18);
       }else if(S.ph==='pick'&&a.t==='pick'){const c=a.c|0;if(c<0||c>5)return;ask('cat',c)}
       else if(S.ph==='res'&&a.t==='next')advance();
       else return;
@@ -273,7 +334,7 @@ function norm(s){
     const pl=s.pl.slice(0,MAXP).map(p=>({p:id(p.p),n:cleanName(p.n)||'Jugador',c:int(p.c,0,7),pos:int(p.pos,0,N-1),w:int(p.w,0,63),t:int(p.t,0,MAXT),on:!!p.on,lock:!!p.lock,fz:!!p.fz,h:(p.h||[]).filter(w=>POW.hasOwnProperty(w)).slice(0,MAXH)}));
     const r={k:int(s.k,0,2e9),ph:s.ph,pl,tn:int(s.tn,0,Math.max(0,pl.length-1)),st:int(s.st,0,9),die:int(s.die,0,6),win:id(s.win),x2:!!s.x2,pu:!!s.pu,note:(Array.isArray(s.note)?s.note:[]).filter(x=>/^[a-z]{4,8}(\.[A-Z0-9]{1,12}){1,2}$/.test(x)).slice(0,9),mv:null,q:null,
       cfg:{b,tp:CATS.map((_,i)=>int(s.cfg.tp?.[i]??0,0,1048575)),goal:int(s.cfg.goal,1,6),dif:['normal','dificil'].includes(s.cfg.dif)?s.cfg.dif:'todas',time:int(s.cfg.time,10,90)}};
-    if(s.mv)r.mv={id:int(s.mv.id,0,2e9),p:id(s.mv.p),from:int(s.mv.from,0,N-1),d:s.mv.d===-1?-1:1,n:int(s.mv.n,0,13),fly:int(s.mv.fly,-1,N-1)};
+    if(s.mv)r.mv={id:int(s.mv.id,0,2e9),p:id(s.mv.p),path:(s.mv.path||[]).slice(0,13).map(x=>int(x,0,N-1)),fly:int(s.mv.fly,-1,N-1)};
     if(s.q){
       const c=int(s.q.c,0,5),su=int(s.q.s,0,CATS[c].subs.length-1),i=int(s.q.i,0,CATS[c].subs[su].preguntas.length-1);
       const o=s.q.o.map(x=>int(x,0,3));if(new Set(o).size!==4)return null;
@@ -366,17 +427,23 @@ const sqName=s=>s.t==='hq'?`Porción de ${catName(s.c)}`:s.t==='cat'?catName(s.c
 const sqIco=s=>ICO[s.c!=null?CATS[s.c].id:s.i||s.t];
 const swatch=s=>s.c!=null?`<span class="sw ${s.t==='hq'?'rd':''}" style="--c:${cvar(s.c)}">${sqIco(s)}</span>`:`<span class="sw ${s.t==='pow'?'pw':'sp'}">${sqIco(s)}</span>`;
 function links(b){
-  const L=(i,j)=>[b.cells[i],b.cells[j]].map(([r,c])=>[c+.5,r+.5]),out=[];
-  b.sq.forEach((s,i)=>{if(!b.strip||s.to==null)return;const [[x,y],[X,Y]]=L(i,s.to),l=Math.hypot(X-x,Y-y),u=(X-x)/l,v=(Y-y)/l,px=-v*.13,py=u*.13;
+  const out=[];
+  if(b.pts){const seen=new Set();b.xy.forEach(([x,y],i)=>b.near(i).forEach(j=>{const k=Math.min(i,j)+'-'+Math.max(i,j);if(seen.has(k))return;seen.add(k);out.push(`M${x.toFixed(2)} ${y.toFixed(2)}L${b.xy[j].map(v=>v.toFixed(2)).join(' ')}`)}));
+    return `<svg class="links under" viewBox="0 0 ${b.W} ${b.H}" style="height:${b.H/(b.H+b.st)*100}%" preserveAspectRatio="none" aria-hidden="true">${b===B.montana?'<path d="M0 9.200L2.200 4.500 3.300 5.300 6 .1 8.400 4.800V9.200z" fill="#5f7f93"/><path d="M6 .1L4.300 3.400l.9-.4.7.8.8-.9.8.6z" fill="#fff"/>':b===B.orbitas?'<circle cx="6" cy="6" r="1.300" fill="#ffd75e"/>':''}<path d="${out.join('')}" fill="none" stroke="#ffffff70" stroke-width=".22"/></svg>`}
+  b.sq.forEach((s,i)=>{if(!b.strip||s.to==null)return;const [[x,y],[X,Y]]=[b.xy[i],b.xy[s.to]],l=Math.hypot(X-x,Y-y),u=(X-x)/l,v=(Y-y)/l,px=-v*.13,py=u*.13;
     if(s.t==='up'){const n=Math.round(l/.28);out.push(`<g stroke="#6b3f12" stroke-width=".07" stroke-linecap="round"><path d="M${x+px} ${y+py}L${X+px} ${Y+py}M${x-px} ${y-py}L${X-px} ${Y-py}${range(n-1,k=>{const q=(k+1)/n,a=x+(X-x)*q,e=y+(Y-y)*q;return `M${a+px} ${e+py}L${a-px} ${e-py}`}).join('')}"/></g>`)}
     else{const m=(x+X)/2,e=(y+Y)/2,d=`M${x} ${y}Q${m-v*.5} ${e+u*.5} ${m} ${e}T${X} ${Y}`;out.push(`<path d="${d}" fill="none" stroke="#fff" stroke-width=".3" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c62f2f" stroke-width=".18" stroke-linecap="round"/>`)}});
-  return out.length?`<svg class="links" viewBox="0 0 ${b.size} ${b.size+1}" preserveAspectRatio="none" aria-hidden="true">${out.join('')}</svg>`:'';
+  return out.length?`<svg class="links" viewBox="0 0 ${b.W} ${b.H+2}" preserveAspectRatio="none" aria-hidden="true">${out.join('')}</svg>`:'';
 }
-const boardHtml=(id,mid)=>{const b=B[id],s=b.size,h=b.strip?s+1:s,k=id==='oca'?2:1;return `<div class="board b-${id}" id="mj-board" style="--n:${s};aspect-ratio:${s}/${h};grid-template:repeat(${h},minmax(0,1fr))/repeat(${s},minmax(0,1fr))">${b.sq.map((q,i)=>{const [r,c]=b.cells[i],n=esc(sqName(q));return `<button class="sq ${q.t==='hq'||q.t==='cat'?q.t:'sp'} t-${q.t}" data-i="${i}" tabindex="-1" style="grid-area:${r+1}/${c+1};${q.c!=null?`--c:${cvar(q.c)}`:''}" title="${n}" aria-label="${n}">${sqIco(q)}${b.ring?'':`<i>${i||''}</i>`}</button>`}).join('')}${links(b)}<div class="mid ${b.strip?'strip':''}" style="grid-area:${b.strip?`${h-1}/1/${h+1}/${s+1}`:`${k+1}/${k+1}/${s-k+1}/${s-k+1}`}">${mid}</div></div>`};
+const boardHtml=(id,mid)=>{
+  const b=B[id],s=b.size,h=b.strip?s+1:s,k=id==='oca'?2:1,T=b.H+(b.st||0);
+  const pos=i=>{if(!b.pts){const [r,c]=b.cells[i];return `grid-area:${r+1}/${c+1}`}const z=i===b.center?1.5:.94,[x,y]=b.xy[i];return `left:${((x-z/2)/b.W*100).toFixed(2)}%;top:${((y-z/2)/T*100).toFixed(2)}%;width:${(z/b.W*100).toFixed(2)}%`};
+  return `<div class="board b-${id} ${b.pts?'free':''}" id="mj-board" style="--n:${b.W};aspect-ratio:${b.pts?`${b.W}/${T}`:`${s}/${h}`};${b.pts?'':`grid-template:repeat(${h},minmax(0,1fr))/repeat(${s},minmax(0,1fr))`}">${b.pts?links(b):''}${b.sq.map((q,i)=>{const n=esc(sqName(q));return `<button class="sq ${q.t==='hq'||q.t==='cat'?q.t:'sp'} t-${q.t}" data-i="${i}" tabindex="-1" style="${pos(i)};${q.c!=null?`--c:${cvar(q.c)}`:''}" title="${n}" aria-label="${n}">${sqIco(q)}${b.ring?'':`<i>${i||''}</i>`}</button>`}).join('')}${b.pts?'':links(b)}<div class="mid ${b.strip||b.pts?'strip':''}" style="${b.pts?`top:${b.H/T*100}%`:`grid-area:${b.strip?`${h-1}/1/${h+1}/${s+1}`:`${k+1}/${k+1}/${s-k+1}/${s-k+1}`}`}">${mid}</div></div>`;
+};
 // Miniatura para el selector
-const mini=id=>{const b=B[id],h=b.strip?b.size-1:b.size;return `<svg viewBox="-.3 -.3 ${b.size+.6} ${h+.6}" class="b-${id}" aria-hidden="true"><rect x="-.3" y="-.3" width="${b.size+.6}" height="${h+.6}" rx=".6" style="fill:var(--gr)"/>${b.sq.map((q,i)=>{const [r,c]=b.cells[i];return `<rect x="${c+.07}" y="${r+.07}" width=".86" height=".86" rx="${q.t==='hq'||id==='expres'?.43:.15}" style="fill:${q.c!=null?cvar(q.c):q.t==='pow'?'#ffc48a':'#f4efe4'}"/>`}).join('')}</svg>`};
+const mini=id=>{const b=B[id],m=Math.max(b.W,b.H)+.6;return `<svg viewBox="${(b.W-m)/2} ${(b.H-m)/2} ${m} ${m}" class="b-${id}" aria-hidden="true"><rect x="${(b.W-m)/2}" y="${(b.H-m)/2}" width="${m}" height="${m}" rx="${m*.06}" style="fill:var(--gr)"/>${b.sq.map((q,i)=>{const [x,y]=b.xy[i],z=i===b.center?.75:.43;return `<rect x="${(x-z).toFixed(2)}" y="${(y-z).toFixed(2)}" width="${z*2}" height="${z*2}" rx="${q.t==='hq'||b.pts||id==='expres'?z:.15}" style="fill:${q.c!=null?cvar(q.c):q.t==='pow'?'#ffc48a':'#f4efe4'}"/>`}).join('')}</svg>`};
 const legend=id=>{const b=B[id],seen=new Set();return `<ul class="mj-rules">${b.sq.filter(s=>s.t!=='cat'&&s.t!=='ini').filter(s=>{const k=s.n||s.t;return !seen.has(k)&&seen.add(k)}).map(s=>`<li>${swatch(s)}<span><b>${s.t==='hq'?'Porción':esc(sqName(s))}.</b> ${sqDesc(b,s)}</span></li>`).join('')}</ul>`};
-const picker=off=>`<div class="mj-bs" role="group" aria-label="Tablero">${Object.keys(B).map(id=>`<button data-b="${id}" aria-pressed="false" ${off?'disabled':''}>${mini(id)}<span><b>${B[id].name}</b><small>${B[id].n} casillas · unos ${B[id].time}</small></span></button>`).join('')}</div><p class="mj-sub" data-bd></p>`;
+const picker=off=>[[1,'Con porciones'],[0,'Con meta']].map(([k,l])=>`<b>${l}</b><div class="mj-bs" role="group" aria-label="Tableros ${l.toLowerCase()}">${Object.keys(B).filter(id=>!!B[id].ring===!!k).sort((x,y)=>B[x].n-B[y].n).map(id=>`<button data-b="${id}" aria-pressed="false" ${off?'disabled':''}>${mini(id)}<span><b>${B[id].name}</b><small>${B[id].n} casillas · unos ${B[id].time}</small></span></button>`).join('')}</div>`).join('')+'<p class="mj-sub" data-bd></p>';
 const topics=off=>`<h3>Temas de cada queso</h3><p class="mj-sub">Abre una categoría y toca los temas que quieras quitar o poner.</p>${CATS.map((c,i)=>`<details class="mj-tp" style="--c:${cvar(i)}"><summary><span class="sw">${ICO[c.id]}</span><b>${esc(c.nombre)}</b><small data-tn="${i}"></small></summary>${off?'':`<div class="mj-all"><button data-ta="${i}" data-m="0">Todos</button><button data-ta="${i}" data-m="1">Ninguno</button></div>`}<div class="mj-ts">${c.subs.map((s,j)=>`<button data-tc="${i}" data-ts="${j}" aria-pressed="true" ${off?'disabled':''}>${esc(s.nombre)}</button>`).join('')}</div></details>`).join('')}`;
 const nTop=(cfg,i)=>CATS[i].subs.filter((_,j)=>!(cfg.tp[i]>>j&1)).length;
 const noTop=cfg=>CATS.filter((_,i)=>!nTop(cfg,i)).map(c=>c.nombre);
@@ -407,7 +474,7 @@ const bindSegs=(fn,get)=>{
   view.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>tp(+b.dataset.tc,m=>m^1<<b.dataset.ts));
   view.querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>tp(+b.dataset.ta,()=>b.dataset.m==='1'?(1<<CATS[b.dataset.ta].subs.length)-1:0));
   view.querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>{const k=b.dataset.cfg;fn({[k]:k==='dif'?b.dataset.v:+b.dataset.v})});view.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>fn({b:b.dataset.b}))};
-const plist=(S,me,game)=>`<ul class="pls">${S.pl.map((p,i)=>`<li class="${game&&i===S.tn&&S.ph!=='end'?'turn':''} ${p.on?'':'off'}"><span class="av" style="background:${PCOL[p.c]}">${esc(p.n[0].toUpperCase())}</span><span class="nm">${esc(p.n)}${p.p===me?' (tú)':''}${game?`<small>${board(S).ring?`${bits(p.w)} de ${S.cfg.goal} porciones`:p.pos===board(S).n-1?'En la meta':`Casilla ${p.pos} de ${board(S).n-1}`}${p.lock?' · sin salir':''}${p.fz?' · congelado':''} · ${p.t} ${p.t===1?'impulso':'impulsos'}${p.on?'':' · desconectado'}</small>${p.h.length?`<span class="hand">${p.h.map(w=>`<span title="${esc(POW[w].n)}. ${esc(powD(w,board(S)))}">${ICO['p_'+w]}${esc(POW[w].n)}</span>`).join('')}</span>`:''}`:''}</span>${game&&board(S).ring?wheel(p.w):''}</li>`).join('')}</ul>`;
+const plist=(S,me,game)=>`<ul class="pls">${S.pl.map((p,i)=>`<li class="${game&&i===S.tn&&S.ph!=='end'?'turn':''} ${p.on?'':'off'}"><span class="av" style="background:${PCOL[p.c]}">${esc(p.n[0].toUpperCase())}</span><span class="nm">${esc(p.n)}${p.p===me?' (tú)':''}${game?`<small>${board(S).ring?`${bits(p.w)} de ${S.cfg.goal} porciones`:p.pos===board(S).n-1?'En la meta':board(S).adj?`Casilla ${p.pos}, a ${board(S).rem[p.pos]} de la cima`:`Casilla ${p.pos} de ${board(S).n-1}`}${p.lock?' · sin salir':''}${p.fz?' · congelado':''} · ${p.t} ${p.t===1?'impulso':'impulsos'}${p.on?'':' · desconectado'}</small>${p.h.length?`<span class="hand">${p.h.map(w=>`<span title="${esc(POW[w].n)}. ${esc(powD(w,board(S)))}">${ICO['p_'+w]}${esc(POW[w].n)}</span>`).join('')}</span>`:''}`:''}</span>${game&&board(S).ring?wheel(p.w):''}</li>`).join('')}</ul>`;
 async function copy(b,t){try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(e){const i=b.previousElementSibling;i.focus();i.select();b.textContent='Selecciónalo'}setTimeout(()=>b.textContent='Copiar',1800)}
 const linkRow=(id,l,t)=>`<label for="${id}">${l}</label><div class="mj-row" style="margin:-8px 0 16px"><input class="mj-in" id="${id}" readonly value="${esc(t)}"><button class="mj-btn" data-copy="${id}">Copiar</button></div>`;
 
@@ -466,7 +533,7 @@ async function step(g,S){
   if(S.mv&&g.mvId!==mvId){
     clearGo();const m=S.mv;setDie(g,S.die,false);
     if(!calm.matches&&S.pl.some(p=>p.p===m.p)){
-      for(let i=1;i<=m.n;i++){g.shown[m.p]=dest(bd,m.from,m.d,i);place(g,S);await wait(180)}
+      for(const i of m.path){g.shown[m.p]=i;place(g,S);await wait(180)}
       if(m.fly>=0){await wait(450);g.shown[m.p]=m.fly;place(g,S);await wait(500)}
     }
   }
@@ -507,22 +574,24 @@ function panel(g,S){
   const card=(c,h)=>P.innerHTML=`<div class="qcard" style="--c:${c}">${h}</div>`,G0='var(--c-geografia)',who=esc(p.n);
   const up=()=>{if(innerWidth<=820)scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
   if(S.ph==='roll'){
-    const fin=bd.ring?bits(p.w)>=S.cfg.goal:p.pos===bd.n-1,why=S.note.map(x=>noteTxt(S,x)).join(' '),again=S.mv&&!S.st&&p.pos===(S.mv.fly>=0?S.mv.fly:p.pos)&&S.mv.p===p.p;
-    head(g,S,why?why:p.lock?'Acierta una pregunta para salir.':fin?(bd.ring?'Porciones completas. Queda la pregunta final.':'¡En la meta! Queda la pregunta final.'):again?'¡Tira otra vez!':S.st?`Acierto. Racha de ${S.st} de ${STREAK}.`:mine?'Lanza el dado para moverte.':'Va a lanzar el dado.');
+    const fin=ready(S,p),home=!fin&&pies(S,p),why=S.note.map(x=>noteTxt(S,x)).join(' '),again=S.mv&&!S.st&&p.pos===(S.mv.fly>=0?S.mv.fly:p.pos)&&S.mv.p===p.p;
+    head(g,S,why?why:p.lock?'Acierta una pregunta para salir.':fin?(bd.ring?'Porciones completas. Queda la pregunta final.':'¡En la meta! Queda la pregunta final.'):home?'¡Porciones completas! Vuelve al centro.':again?'¡Tira otra vez!':S.st?`Acierto. Racha de ${S.st} de ${STREAK}.`:mine?'Lanza el dado para moverte.':'Va a lanzar el dado.');
     const b=$('mj-roll');b.hidden=!mine;b.disabled=false;b.textContent=p.lock?'Pregunta para salir':fin?'Pregunta final':'Lanzar el dado';if(mine)b.focus({preventScroll:true});
     P.innerHTML='';if(mine)hand(g,S,p,P,bd,fin);
   }else if(S.ph==='move'){
-    head(g,S,bd.ring?mine?'Elige hacia dónde moverte.':'Está eligiendo hacia dónde moverse.':mine?'Avanza por el recorrido.':'Va a avanzar.');
+    head(g,S,bd.ring||bd.adj?mine?'Elige hacia dónde moverte.':'Está eligiendo hacia dónde moverse.':mine?'Avanza por el recorrido.':'Va a avanzar.');
     if(!mine){P.innerHTML='';return}
     let boost=0;
     const draw=()=>{
-      const n=S.die*(S.x2?2:1)+boost,opts=(bd.ring?[1,-1]:[1]).map(d=>[d,dest(bd,p.pos,d,n)]);clearGo();
-      card(G0,`<h2 style="margin-bottom:4px">Has sacado un ${S.die}${S.x2?`: con el doble, ${S.die*2}`:''}</h2><p class="mj-sub">${bd.ring?'Toca una casilla iluminada del tablero o elige aquí.':'Toca la casilla iluminada o el botón para avanzar.'}</p>
+      const n=S.die*(S.x2?2:1)+boost,stop=stopAt(S,p),opts=moves(bd,p.pos,n,stop).map(m=>m.to);clearGo();
+      const val=i=>i===stop?0:bd.sq[i].t==='hq'&&!(p.w>>bd.sq[i].c&1)?1:bd.sq[i].t==='cat'?3:2;if(bd.adj)opts.sort((x,y)=>val(x)-val(y));
+      const tag=k=>opts.length>1?String.fromCharCode(65+k):'';
+      card(G0,`<h2 style="margin-bottom:4px">Has sacado un ${S.die}${S.x2?`: con el doble, ${S.die*2}`:''}</h2><p class="mj-sub">${opts.length>1?'Toca una casilla iluminada del tablero o elige aquí.':'Toca la casilla iluminada o el botón para avanzar.'}</p>
        ${p.t?`<label class="mj-check"><input type="checkbox" id="mj-boost" ${boost?'checked':''}> Gastar un impulso: avanzar ${S.die*(S.x2?2:1)+1}</label>`:''}
-       <div class="mj-moves">${opts.map(([d,t])=>`<button data-d="${d}">${swatch(bd.sq[t])}<span>${bd.ring?d>0?'Sentido del reloj':'Sentido contrario':`Avanzar a la ${t}`}: ${esc(sqName(bd.sq[t]))}<small>${bd.sq[t].t==='hq'&&p.w>>bd.sq[t].c&1?'Ya tienes esta porción.':sqDesc(bd,bd.sq[t])}</small></span></button>`).join('')}</div>`);
-      const mv=d=>{clearGo();P.querySelectorAll('button,input').forEach(x=>x.disabled=true);g.send({t:'mv',d,b:boost})};
+       <div class="mj-moves">${opts.map((t,k)=>`<button data-d="${t}">${swatch(bd.sq[t])}<span>${tag(k)?`${tag(k)}. `:''}${bd.ring?'':`Casilla ${t}: `}${esc(sqName(bd.sq[t]))}<small>${bd.sq[t].t==='hq'&&p.w>>bd.sq[t].c&1?'Ya tienes esta porción.':sqDesc(bd,bd.sq[t])}</small></span></button>`).join('')}</div>`);
+      const mv=to=>{clearGo();P.querySelectorAll('button,input').forEach(x=>x.disabled=true);g.send({t:'mv',to,b:boost})};
       P.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>mv(+b.dataset.d));
-      opts.forEach(([d,t])=>{const b=$('mj-board').querySelector(`[data-i="${t}"]`);b.classList.add('go');b.tabIndex=0;b.onclick=()=>mv(d)});
+      opts.forEach((t,k)=>{const b=$('mj-board').querySelector(`[data-i="${t}"]`);b.classList.add('go');b.dataset.tag=tag(k);b.tabIndex=0;b.onclick=()=>mv(t)});
       const c=$('mj-boost');if(c)c.onchange=()=>{boost=c.checked?1:0;draw();$('mj-boost').focus()};
     };draw();
   }else if(S.ph==='pick'){
@@ -559,7 +628,7 @@ function panel(g,S){
     const nx=$('mj-next');if(nx){nx.onclick=()=>{nx.disabled=true;g.send({t:'next'})};nx.focus({preventScroll:true})}
     if(!res)up();
   }else{
-    head(g,S,'');const w=S.pl.find(x=>x.p===S.win)||p,rank=S.pl.slice().sort((a,b)=>(b.p===w.p)-(a.p===w.p)||(bd.ring?bits(b.w)-bits(a.w):b.pos-a.pos));
+    head(g,S,'');const w=S.pl.find(x=>x.p===S.win)||p,rank=S.pl.slice().sort((a,b)=>(b.p===w.p)-(a.p===w.p)||ahead(S)(a,b));
     card(PCOL[w.c],`<h2 style="font-size:34px">¡Gana ${esc(w.n)}!</h2><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">${bd.ring?wheel(w.w,'').replace('<svg','<svg width="110" height="110"'):''}<ol style="margin:0;padding-left:22px">${rank.map(x=>`<li><b>${esc(x.n)}</b>: ${bd.ring?`${bits(x.w)} ${bits(x.w)===1?'porción':'porciones'}`:x.pos===bd.n-1?'meta':`casilla ${x.pos}`}</li>`).join('')}</ol></div>
      ${g.host?`<div class="lens"><button id="mj-re">Jugar la revancha</button>${g.code?'<button class="alt" id="mj-lb">Volver a la sala</button>':''}</div>`:'<p class="mj-sub" style="margin-top:14px">Quien creó la sala puede lanzar la revancha.</p>'}`);
     if($('mj-re'))$('mj-re').onclick=()=>g.host.start();if($('mj-lb'))$('mj-lb').onclick=()=>g.host.lobby();up();
@@ -590,8 +659,8 @@ function menu(tabs){
     <div><div id="mj-prev"></div><div class="mj-card" id="mj-leg" style="margin-top:20px"></div></div></div>
    <div class="mj-card" style="margin-top:24px"><h3>Cómo se juega</h3><ul class="mj-rules">
     <li><span class="sw sp">${ICO.again}</span><span>Lanza el dado y muévete. Si aciertas la pregunta sigues tirando, hasta ${STREAK} aciertos seguidos. Si fallas, pasa el turno.</span></li>
-    <li><span class="sw rd" style="--c:var(--c-historia)">${ICO.historia}</span><span><b>Tableros con porciones</b> (Exprés, Clásico y Gran vuelta). Reúne las porciones que hayáis acordado en las casillas con borde blanco y acierta la pregunta final.</span></li>
-    <li><span class="sw sp">${ICO.end}</span><span><b>Tableros con meta</b> (La Oca y Escaleras). Llega al final antes que nadie y acierta la pregunta final.</span></li>
+    <li><span class="sw rd" style="--c:var(--c-historia)">${ICO.historia}</span><span><b>Tableros con porciones.</b> Reúne las porciones que hayáis acordado en las casillas con borde blanco y acierta la pregunta final.</span></li>
+    <li><span class="sw sp">${ICO.end}</span><span><b>Tableros con meta.</b> Llega al final antes que nadie y acierta la pregunta final.</span></li>
     <li><span class="sw pw">${ICO.p_quitar}</span><span><b>Poderes.</b> Las casillas naranjas claras te dan su poder si aciertas. Puedes guardar ${MAXH} y usar uno antes de cada tirada; los de ayuda se usan al responder.</span></li>
     <li><span class="sw" style="--c:var(--c-deportes)"><b>+1</b></span><span><b>Impulso.</b> Gástalo para avanzar una casilla más de lo que marca el dado. Empiezas con uno y puedes guardar ${MAXT}.</span></li></ul></div>`;
   const upd=()=>{syncCfg(cfg);$('mj-loc').disabled=noTop(cfg).length>0;$('mj-prev').innerHTML=boardHtml(cfg.b,`<div class="who">${esc(B[cfg.b].name)}</div>${dieHtml}<p class="hint">${B[cfg.b].n} casillas, unos ${B[cfg.b].time}.</p>`);setDie({},5,false)};upd();
@@ -613,7 +682,7 @@ window.MULTI={
     if(h==='multi'){if(!tabs){go('multi');return true}menu(tabs);return true}
     if(h==null)return false;
     stop();route='';return false;
-  },Host,B,norm
+  },Host,B,norm,moves,ready,pies
 };
 const h0=location.hash.slice(1);if(/^(multi|sala-|empezar-)/.test(h0))window.MULTI.route(h0);
 }

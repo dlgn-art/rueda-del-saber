@@ -125,3 +125,16 @@ body.mj .top{display:none}
 .mj-ts button[aria-pressed=true]{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 18%,var(--bg))}
 .mj-all{display:flex;gap:16px;margin-bottom:6px}.mj-all button{background:none;border:0;padding:0 4px;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .mj-tp+h3{margin-top:24px}
+/* tableros dibujados con puntos */
+.b-rueda{--gr:#14403f}.b-orbitas{--gr:#1a1f4b}.b-ocho{--gr:#5b2333}.b-montana{--gr:#33566b}.b-sprint{--gr:#3f4a1f}
+.board.free{display:block;padding:0}
+.free .sq{position:absolute;aspect-ratio:1;border-radius:50%}
+.b-ocho .sq{border-radius:34%}.b-ocho .sq.hq,.b-orbitas .sq.hq{border-radius:50%}.b-montana .sq{border-radius:28%}
+.b-rueda .sq.t-centro{background:#fffdf8;box-shadow:0 0 0 3px #e9b000}
+.free .mid{position:absolute;left:0;right:0;bottom:0}
+.links.under{inset:0 0 auto;width:100%;z-index:0;opacity:1}
+.free .sq,.free .pc{z-index:1}.free .sq.go{z-index:3}.free .pc{z-index:4}.free .pc.turn{z-index:5}
+.sq.go[data-tag]:not([data-tag=""])::after{content:attr(data-tag);position:absolute;right:-22%;top:-22%;min-width:1.5em;height:1.5em;border-radius:50%;background:#1d211f;color:#fff;font:800 clamp(10px,2.4cqw,14px)/1.5em "Nunito Sans",sans-serif}
+.b-montana .hint,.b-sprint .hint{color:#fff}
+.b-montana .sq svg,.b-sprint .sq svg{width:52%;height:52%;margin-top:14%}
+.sq.cat{overflow:visible;border:0}
