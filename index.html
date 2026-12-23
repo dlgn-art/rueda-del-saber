@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Rueda del Saber</title>
-<meta name="claude:search" content="Juego de preguntas en español al estilo del Trivial, con miles de preguntas de opción múltiple de historia, arte, ciencia, geografía, deportes y entretenimiento. Incluye pestañas de cuadros, monumentos de España, historia por país y música metal, un reto de la rueda con seis porciones de colores y un multijugador con tablero, dados y casillas. Quiz de cultura general.">
+<meta name="claude:search" content="Juego de preguntas en español al estilo del Trivial, con miles de preguntas de opción múltiple de historia, arte, ciencia, geografía, deportes y entretenimiento. Incluye pestañas de cuadros, monumentos de España, historia por país y música metal, un reto de la rueda con seis porciones de colores y un multijugador con tablero, dados y casillas. También juegos de mesa multijugador: parchís, ajedrez, damas, dominó, hundir la flota, cuatro en raya, reversi, parejas y un juego de cartas de colores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;800&display=swap">
 <style>
@@ -112,6 +112,7 @@ button:focus-visible{outline:3px solid var(--c-geografia);outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{0%{opacity:0}100%{opacity:1}}}
 </style>
 <link rel="stylesheet" href="multi.css?v=b98b2fcd">
+<link rel="stylesheet" href="juegos.css?v=bd92697f">
 </head>
 <body>
 <header class="top">
@@ -161,7 +162,7 @@ function drawWheel(){
 }
 
 function tabsHtml(){
-  const T=[['temas','Temas','var(--c-geografia)'],['cuadros','Cuadros','var(--c-cuadros)'],['monumentos','Monumentos de España','var(--c-monumentos)'],['paises','Historia por país','var(--c-paises)'],['metal','Metal','var(--c-metal)'],['multi','Multijugador','var(--c-deportes)']];
+  const T=[['inicio','← Juegos','var(--c-geografia)'],['temas','Temas','var(--c-geografia)'],['cuadros','Cuadros','var(--c-cuadros)'],['monumentos','Monumentos de España','var(--c-monumentos)'],['paises','Historia por país','var(--c-paises)'],['metal','Metal','var(--c-metal)'],['multi','Multijugador','var(--c-deportes)']];
   return `<div class="tabs" role="tablist">${T.map(([k,n,c])=>`<button class="tab" role="tab" data-t="${k}" style="--tc:${c}" aria-selected="${k===curTab}">${n}</button>`).join('')}</div>`;
 }
 function bindTabs(){view.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{try{history.replaceState(null,'','#'+b.dataset.t)}catch(e){}home(b.dataset.t)})}
@@ -236,7 +237,11 @@ function homeCua(){
   document.getElementById('guess').onclick=()=>{const s={id:'cua-adivina',nombre:'Adivina el cuadro',preguntas:guessSet()};play({c:CUAC,s,qs:shuffle(s.preguntas).slice(0,15)})};
   bindTabs();
 }
+const LEAD=document.getElementById('lead').textContent;
 function home(tab){
+  // Inicio y juegos de mesa: los pinta juegos.js, que se carga después de este bloque.
+  if(tab&&(window.JUEGOS?window.JUEGOS.route(tab):/^(inicio$|mesa-|juego-|dirige-)/.test(tab))){keyHandler=null;curTab='temas';RC=CATS;wedges=new Set(CATS.map(c=>c.id));drawWheel();return}
+  document.getElementById('lead').textContent=LEAD;
   if(tab&&window.MULTI&&tab!=='multi'&&window.MULTI.route(tab))return;
   if(tab)curTab=tab;
   if(!['temas','cuadros','monumentos','paises','metal','multi'].includes(curTab)||(curTab==='multi'&&!window.MULTI))curTab='temas';
@@ -365,13 +370,16 @@ function startReto(cats){
   step();
 }
 
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='multi'&&curTab==='multi'&&document.getElementById('mj-new'))return;home(h)});
-window.RUEDA={CATS,illHtml,capHtml,esc,store,view,go:home};
-home(location.hash.slice(1)||'temas');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='multi'&&curTab==='multi'&&document.getElementById('mj-new'))return;home(h||'inicio')});
+addEventListener('load',()=>{if(!window.JUEGOS&&!view.firstChild)home('temas')});
+window.RUEDA={CATS,MON,CUA,illHtml,capHtml,credList,esc,store,view,go:home};
+home(location.hash.slice(1)||'inicio');
 }
 </script>
 <script src="mqtt.min.js"></script>
 <script src="net.js?v=96136618"></script>
 <script src="multi.js?v=2383e482"></script>
+<script src="juegos-reglas.js?v=4bc3034a"></script>
+<script src="juegos.js?v=05238e44"></script>
 </body>
 </html>
