@@ -115,6 +115,21 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 .gcar.noche{background:#1a2342}.gcar.dia{background:#2d6a86}.gcar.imp{background:#7a1f35}.gcar .glog{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff40;font-size:15px}#jg .gver{background:#ffffff24;color:#fff;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:700;margin-top:14px}
 .gcl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;text-align:left}.gcl li{background:#ffffff1c;border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}.gcl li.cur{box-shadow:0 0 0 2px #f4c21f}.gcl b{overflow-wrap:anywhere}
 .gfin{margin:0;padding:0;list-style:none}.gfin li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.gfin li.no{color:var(--mute)}
+/* palabras en clave */
+.g-clave #jg-board{max-width:none}.gsi{width:16px;height:16px;flex:none;overflow:visible}.gtm{display:inline-flex;align-items:center;gap:7px}.gtm svg,.gte em,#jg .gte .mv{color:light-dark(var(--t),color-mix(in srgb,var(--t),#fff 45%))}
+.gcl0{background:#2f4858;border-radius:18px;padding:10px;color:#fff;container-type:inline-size}.gcl0 p{margin:0}
+.gsc{display:flex;gap:8px;margin-bottom:10px}.gsc span{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;background:var(--t);border-radius:12px;padding:8px 10px}.gsc b{font:800 24px/1 Fraunces,Georgia,serif}.gsc small{font-size:14px}.gsc .cur{box-shadow:0 0 0 3px #f4c21f}.gsc .out{opacity:.5}
+.gpi{text-align:center;font-size:19px;padding:4px 0 12px}.gpi b{font-weight:800;overflow-wrap:anywhere}.gpi small{display:block;font-size:14px}
+.gta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#jg .gta button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;aspect-ratio:3/2;width:100%;padding:3px 1px;border-radius:9px;background:#fffdf6;color:#1d211f;font-weight:800;font-size:min(19px,calc(34cqw / (var(--l) + 2.2)));line-height:1.1;cursor:default;opacity:1}
+#jg .gta button:not(:disabled){cursor:pointer;box-shadow:0 3px 0 #0005}#jg .gta .sel{box-shadow:0 0 0 4px #f4c21f}
+#jg .gta .kt{background:var(--s);color:var(--t);box-shadow:inset 0 0 0 2px var(--t)}#jg .gta .kn{background:#e7dcc6;color:#5c5140}#jg .gta .kx{background:#1d211f;color:#fff}
+#jg .gta .kt.ab{background:var(--t);color:#fff}#jg .gta .kn.ab{background:#a99a7e;color:#1d1a14}#jg .gta .ab span{text-decoration:line-through;text-decoration-thickness:2px}#jg .gta .kx.ab{background:#7a0f14}
+.gta i{position:absolute;right:-3px;top:-6px;background:#f4c21f;color:#2a1c00;border-radius:999px;font:800 13px/20px "Nunito Sans",sans-serif;min-width:20px;padding:0 5px;text-align:center}
+.gtj{display:flex;align-items:center;gap:14px;margin-top:12px;font-size:15px}.gke{display:grid;grid-template-columns:repeat(5,18px);gap:3px;background:#fffdf6;padding:7px;border-radius:9px;flex:none}.gke i{height:18px;border-radius:3px;color:#fff;display:grid;place-items:center}.gke .gsi{width:10px;height:10px}.gke .ab{opacity:.3}
+#jg .gnu{flex-wrap:nowrap;gap:4px}#jg .gnu button{min-width:0;padding:8px 0;flex:1}
+.gte{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}.gte section{background:var(--card,#fffdf6);border:2px solid var(--t);border-radius:16px;padding:14px}.gte h4{margin:0 0 6px;font-size:18px}.gte ul{list-style:none;margin:0;padding:0}.gte li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);min-height:56px}.gte li>b{overflow-wrap:anywhere;min-width:0}.gte li span{display:flex;gap:6px;align-items:center;flex:none}.gte em{font-style:normal;font-weight:700;padding:0 6px}
+#jg .gte button{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font-size:14px}#jg .gte .mv{min-width:44px;display:grid;place-items:center}
 /* parchís */
 .b-pch{width:100%;display:block;border-radius:12px}.b-pch rect{stroke:#4a3826;stroke-width:.05}.b-pch polygon{stroke:#4a3826;stroke-width:.05}
 .b-pch text,.pt text{font:600 .5px "Nunito Sans",sans-serif;fill:#0007}
