@@ -1,0 +1,117 @@
+// La línea del arte: cada jugador ordena obras de arte por fecha en su propia línea temporal.
+// Primero las obras y las reglas, y después la pantalla.
+{
+const R=window.JUEGOS_R,{G,range,mix,rnd}=R,int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+/* Obras: imagen, nombre, autor, primer año, último año, aproximada (1) y, si hace falta, la fecha escrita.
+   Los años antes de Cristo son negativos. Las partidas guardan la posición de cada obra: las nuevas van al final.
+   Hacen falta al menos (jugadores por obras para ganar) + 1, para que el mazo no se acabe a mitad de ronda. */
+const O=[
+['art-altamira','Bisontes de Altamira','Anónimo paleolítico',-16000,-11000,1,'Hace unos 15 000 años'],
+['art-gansos-meidum','Las ocas de Meidum','Anónimo egipcio',-2630,-2500,1,'Hacia 2600\u00a0a.\u00a0C.'],
+['art-salto-toro','Fresco del salto del toro','Anónimo minoico',-1600,-1400,1,'Hacia 1450\u00a0a.\u00a0C.'],
+['art-villa-misterios','Frescos de la Villa de los Misterios','Anónimo romano',-80,-40,1,'Hacia 60\u00a0a.\u00a0C.'],
+['art-pantocrator-taull','Pantocrátor de Sant Climent de Taüll','Maestro de Taüll',1123,1123,0],
+['art-llanto-giotto','Llanto sobre Cristo muerto','Giotto',1303,1306,1,'Hacia 1305'],
+['art-arnolfini','El matrimonio Arnolfini','Jan van Eyck',1434,1434,0],
+['art-jardin-delicias','El jardín de las delicias','El Bosco',1490,1505,1,'Hacia 1490-1500'],
+['art-gioconda','La Gioconda','Leonardo da Vinci',1503,1519,1],
+['art-ultima-cena','La última cena','Leonardo da Vinci',1495,1498,0],
+['art-nacimiento-venus','El nacimiento de Venus','Sandro Botticelli',1484,1486,1],
+['art-creacion-adan','La creación de Adán','Miguel Ángel',1508,1512,1,'Hacia 1511'],
+['art-escuela-atenas','La escuela de Atenas','Rafael',1509,1511,0],
+['art-entierro-orgaz','El entierro del señor de Orgaz','El Greco',1586,1588,0],
+['art-cazadores-nieve','Cazadores en la nieve','Pieter Brueghel el Viejo',1565,1565,0],
+['art-vista-toledo','Vista de Toledo','El Greco',1596,1600,1],
+['art-vocacion-mateo','La vocación de san Mateo','Caravaggio',1599,1600,0],
+['art-rendicion-breda','La rendición de Breda','Diego Velázquez',1634,1635,0],
+['art-tres-gracias','Las tres Gracias','Pedro Pablo Rubens',1630,1635,1],
+['art-meninas','Las meninas','Diego Velázquez',1656,1656,0],
+['art-ronda-noche','La ronda de noche','Rembrandt',1642,1642,0],
+['art-joven-perla','La joven de la perla','Johannes Vermeer',1664,1667,1,'Hacia 1665'],
+['art-columpio','El columpio','Jean-Honoré Fragonard',1767,1768,1,'Hacia 1767'],
+['art-muerte-marat','La muerte de Marat','Jacques-Louis David',1793,1793,0],
+['art-tres-mayo','El 3 de mayo en Madrid','Francisco de Goya',1814,1814,0],
+['art-perro-semihundido','Perro semihundido','Francisco de Goya',1819,1823,1],
+['art-caminante','El caminante sobre el mar de nubes','Caspar David Friedrich',1817,1818,1,'Hacia 1818'],
+['art-balsa-medusa','La balsa de la Medusa','Théodore Géricault',1818,1819,0],
+['art-libertad-guiando','La Libertad guiando al pueblo','Eugène Delacroix',1830,1830,0],
+['art-espigadoras','Las espigadoras','Jean-François Millet',1857,1857,0],
+['art-impresion-sol-naciente','Impresión, sol naciente','Claude Monet',1872,1872,0],
+['art-moulin-galette','Baile en el Moulin de la Galette','Pierre-Auguste Renoir',1876,1876,0],
+['art-clase-danza','La clase de danza','Edgar Degas',1873,1876,0],
+['art-grande-jatte','Tarde de domingo en la isla de la Grande Jatte','Georges Seurat',1884,1886,0],
+['art-girasoles','Los girasoles','Vincent van Gogh',1888,1888,0],
+['art-noche-estrellada','La noche estrellada','Vincent van Gogh',1889,1889,0],
+['art-grito','El grito','Edvard Munch',1893,1893,0],
+['art-nenufares','Los nenúfares','Claude Monet',1897,1926,0],
+['art-beso-klimt','El beso','Gustav Klimt',1907,1908,0],
+['art-paseo-sorolla','Paseo a orillas del mar','Joaquín Sorolla',1909,1909,0],
+['art-sueno-rousseau','El sueño','Henri Rousseau',1910,1910,0],
+['art-caballos-azules','Los grandes caballos azules','Franz Marc',1911,1911,0],
+['art-cuadrado-negro','Cuadrado negro','Kazimir Malévich',1915,1915,0],
+['art-composicion-kandinsky','Composición VIII','Vasili Kandinsky',1923,1923,0],
+['art-mondrian','Composición II en rojo, azul y amarillo','Piet Mondrian',1930,1930,0],
+['art-american-gothic','American Gothic','Grant Wood',1930,1930,0],
+];
+const yr=n=>n<0?String(-n).replace(/(\d+)(\d{3})$/,(m,a,b)=>+(a+b)>9999?a+' '+b:m):String(n);
+const when=x=>{const [,,,a,b,h,t]=O[x];return t||(h?'Hacia ':'')+(a===b?yr(a):b<0?`${yr(-Math.max(-a,-b))}-${yr(-Math.min(-a,-b))}`:`${yr(a)}-${yr(b)}`)+(b<0?'\u00a0a.\u00a0C.':b<1000?'\u00a0d.\u00a0C.':'')};
+/* Un sitio vale si ninguna obra de la izquierda es claramente posterior ni ninguna de la derecha claramente anterior.
+   Si dos fechas se solapan (1503-1519 y 1509-1511), se acepta cualquiera de los dos órdenes. */
+const fits=(l,x,p)=>l.every((y,k)=>k<p?O[y][3]<=O[x][4]:O[y][4]>=O[x][3]);
+const spot=(l,x)=>range(l.length+1,p=>p).find(p=>fits(l,x,p));
+const FAIL=3;
+const deal=s=>{if(!s.q.length&&s.np>1){s.q=mix(s.d);s.d=[]}if(!s.q.length){s.fin=1;return}s.c=s.q.pop();s.ph='col'};
+G.linea={min:1,max:5,opts:[{k:'go',l:'Entre varios, gana quien reúna',o:[[5,'5 obras'],[7,'7 obras'],[9,'9 obras']],d:7}],
+  init(np,cfg){const q=mix(range(O.length,i=>i)),s={np,go:cfg.go,t:0,ph:'col',l:range(np,()=>[q.pop()]),q,d:[],f:range(np,()=>0),c:-1,u:[],fin:0};deal(s);return s},
+  can:(s,i)=>s.t===i&&!s.fin,
+  act(s,i,a){
+    if(s.ph==='ver'){
+      if(a.t!=='sig')return 0;
+      s.t=(i+1)%s.np;s.u=[];
+      // Entre varios se termina la ronda, para que todos tengan los mismos turnos.
+      if(s.np===1?s.f[0]>=FAIL:!s.t&&s.l.some(l=>l.length>=s.go))s.fin=1;else deal(s);
+      return 1}
+    const l=s.l[i];if(a.t!=='pon'||!int(a.p,0,l.length))return 0;
+    const ok=fits(l,s.c,a.p),p=ok?a.p:spot(l,s.c);
+    if(ok)l.splice(p,0,s.c);else{s.f[i]++;s.d.push(s.c)}
+    s.u=[s.c,ok?1:0,p];s.ph='ver';return 1},
+  auto:s=>s.ph==='ver'?{t:'sig'}:{t:'pon',p:rnd(s.l[s.t].length+1)},
+  over(s){if(!s.fin)return null;if(s.np===1)return {w:[],r:s.f[0]>=FAIL?'lin3':'lintodo'};
+    const m=Math.max(...s.l.map(l=>l.length));return {w:range(s.np,i=>i).filter(i=>s.l[i].length===m),r:'linea1'}}};
+Object.assign(R,{linO:O,linFits:fits,linSpot:spot,linWhen:when});
+
+/* ---------- Pantalla ---------- */
+window.LINEA=({R,esc,range,PCOL,pl,acts})=>{
+const {illHtml,credList,capHtml,store}=window.RUEDA;
+const pic=x=>illHtml(O[x][0]),au=x=>esc(O[x][2]);
+const card=(x,c='')=>`<li class="lc ${c}">${pic(x)}<time>${when(x)}</time><b>${esc(O[x][1])}</b></li>`;
+const line=(l,o={})=>`<ol class="lnl" ${o.id?`id="${o.id}"`:''}>${range(l.length+1,p=>`${o.on?`<li class="ls"><button data-p="${p}" aria-pressed="${o.sel===p}" aria-label="${place(l,p)}"><i>＋</i>${p?p===l.length?'Después':'Aquí':'Antes'}</button></li>`:''}${p<l.length?card(l[p],o.nw===p?'nw':''):''}`).join('')}</ol>`;
+const place=(l,p)=>p?p===l.length?`Después de «${esc(O[l[p-1]][1])}»`:`Entre «${esc(O[l[p-1]][1])}» y «${esc(O[l[p]][1])}»`:`Antes de «${esc(O[l[0]][1])}»`;
+const U={linea:{n:'La línea del arte',time:'10 min',d:'Coloca cada obra de arte antes o después de las que ya tienes y haz crecer tu línea temporal.',col:(s,i)=>PCOL[i],
+  rules:['Cada jugador empieza con una obra ya colocada y su fecha a la vista.','En tu turno sale otra obra sin fecha. Decide si es de <b>antes</b> o de <b>después</b>. Cuando tengas varias, elige entre cuáles va.','Si aciertas, la obra se une a tu línea. Si fallas, la pierdes.','<b>A solas</b>, juegas hasta el tercer fallo e intentas batir tu récord. <b>Entre varios</b>, gana quien antes reúna las obras acordadas; la ronda se termina para que todos jueguen los mismos turnos.','Algunas fechas son aproximadas. Si las de dos obras se solapan, vale cualquier orden entre ellas.'],
+  who:(s,c)=>c.end?s.np===1?`Tu línea: ${pl(s.l[0].length,'obra','obras')}`:'':s.ph==='ver'?s.u[1]?s.np===1?'¡Acierto!':`¡${c.n(s.t)} acierta!`:s.np===1?'No iba ahí':`${c.n(s.t)} falla`:s.np===1?'¿Dónde va esta obra?':'',
+  stat:(s,i)=>`${pl(s.l[i].length,'obra','obras')} · ${s.np===1?`${s.f[0]} de ${FAIL} fallos`:pl(s.f[i],'fallo','fallos')}`,
+  note:()=>'',
+  hint:c=>c.s.ph==='ver'?'':c.s.l[c.me].length===1?'¿Es de antes o de después?':'Elige el hueco en tu línea.',
+  paint(E,c){
+    const {s,me,ui}=c,solo=s.np===1,t=s.t,old=E.querySelector('#lin-a'),x0=old&&old.dataset.t==t?old.scrollLeft:null;
+    if(c.end){
+      let rec='';if(solo){const n=s.l[0].length,b=ui.best??(ui.best=store.get('lineaBest',0));if(n>b)store.set('lineaBest',n);rec=`<p class="lrec">${n>b?b?`¡Nuevo récord! El anterior era ${b}.`:'Este es tu primer récord.':`Tu récord: ${pl(b,'obra','obras')}.`}</p>`}
+      E.innerHTML=`<div class="lin">${rec}${s.l.map((l,i)=>`${solo?'':`<h3>${esc(c.n(i))}: ${pl(l.length,'obra','obras')}</h3>`}${line(l)}`).join('')}${credList([...new Set(s.l.flat())].map(x=>[O[x][0],O[x][1]]))}</div>`;return}
+    const ver=s.ph==='ver',l=s.l[t],on=c.can&&!ver,ok=s.u[1],cur=ver?s.u[0]:s.c;
+    E.innerHTML=`<div class="lin"><div class="lnow ${ver?ok?'ok':'ko':''}">${pic(cur)}<div><h3>${esc(O[cur][1])}</h3><p>${au(cur)}</p>${ver?`<time>${when(cur)}</time><p class="lres">${ok?'Se une a la línea.':`Iba ${place(l,s.u[2]).replace(/^./,m=>m.toLowerCase())}.`}</p>`:'<time>¿Cuándo?</time>'}</div></div>
+      ${ver?`<div class="lcr">${capHtml(O[cur][0])}</div>`:''}
+      ${solo?'':`<h3>${t===me?'Tu línea':`Línea de ${esc(c.n(t))}`}</h3>`}${line(l,{id:'lin-a',on,sel:ui.p,nw:ver&&ok?s.u[2]:-1})}
+      ${me>=0&&me!==t?`<h3>Tu línea</h3>${line(s.l[me])}`:''}</div>`;
+    const L=E.querySelector('#lin-a'),nw=L.querySelector('.nw');L.dataset.t=t;
+    if(x0!=null)L.scrollLeft=x0;
+    if(nw)L.scrollLeft=nw.offsetLeft-(L.clientWidth-nw.offsetWidth)/2;
+    L.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ui.p=ui.p===+b.dataset.p?null:+b.dataset.p;c.again();document.querySelector(`#lin-a [data-p="${b.dataset.p}"]`)?.focus({preventScroll:true})});
+    if(!c.can)return;
+    if(ver)acts(c,[[solo?s.f[0]>=FAIL||!s.q.length?'Ver mi línea':'Siguiente obra':'Siguiente turno',{t:'sig'}]]);
+    else if(ui.p!=null){c.panel.insertAdjacentHTML('beforeend',`<p class="gcs" aria-live="polite">${place(l,ui.p)}</p>`);acts(c,[['Colocar aquí',{t:'pon',p:ui.p}]])}
+  }}};
+return {U,TH:{linea:()=>`<span class="thn">${[['art-meninas','1656'],['art-noche-estrellada','1889'],['art-beso-klimt','1908']].map(([k,y])=>`<i>${illHtml(k)}<b>${y}</b></i>`).join('')}</span>`},
+  REASON:{lin3:'Tercer fallo: fin de la partida.',lintodo:'Has colocado todas las obras.',linea1:'La línea más larga.'}};
+};
+}

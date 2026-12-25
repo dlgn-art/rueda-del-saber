@@ -184,3 +184,23 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 #jg-pcs .go .hit{animation:jggo .8s ease-in-out infinite alternate}@keyframes jggo{to{fill:#fff3}}
 }
 @media(prefers-reduced-motion:reduce){#jg-pcs g,.b-par .in{transition:none}}
+/* la línea del arte */
+.g-linea #jg-board{max-width:none}.g-linea .jg-head{min-height:0}.g-linea.jg-game{grid-template-columns:minmax(0,1fr);max-width:860px;margin:0 auto;gap:16px}
+.lin{display:grid;gap:14px}.lin h3{font-size:20px}.lin .ill{aspect-ratio:auto;height:100%;background:#1d1a16}.lin .ill svg,.lin .ill img{width:100%;height:100%;object-fit:contain;display:block}
+.lnow{display:grid;grid-template-columns:minmax(0,1.300fr) minmax(0,1fr);background:var(--card2);border:3px solid var(--line);border-radius:18px;overflow:hidden}
+.lnow>.ill{height:clamp(170px,36vh,340px)}.lnow>div:last-child{padding:14px 16px;align-self:center;overflow-wrap:anywhere}.lnow h3{font-size:clamp(20px,2.600vw,28px)}.lnow p{margin:4px 0 0;color:var(--mute);line-height:1.350}
+.lnow time{display:block;font:800 clamp(20px,2.800vw,30px)/1.150 Fraunces,Georgia,serif;margin-top:10px;color:var(--c-cuadros)}:root[data-theme=dark] .lnow time{color:#e6a9c9}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lnow time{color:#e6a9c9}}
+.lnow.ok{border-color:var(--ok)}.lnow.ko{border-color:var(--ko)}.lnow .lres{color:var(--ink);font-weight:700}
+.lcr .cap{margin:-6px 4px 0!important}.lrec{margin:0;font-weight:800;font-size:18px}
+.lnl{list-style:none;margin:0;padding:14px 12px;display:flex;gap:8px;overflow-x:auto;position:relative;background:var(--felt);border-radius:18px;overscroll-behavior-x:contain}
+.lnl>li{flex:none}.lc{width:118px;color:#f4efe4;display:flex;flex-direction:column}.lc .ill{height:88px;border-radius:10px}
+.lc time{display:grid;place-items:center;height:38px;text-align:center;background:#f4efe4;color:#16382a;border-radius:999px;font-weight:800;font-size:13px;line-height:1.150;padding:0 6px;margin:8px 0 6px;position:relative}
+.lc time::before{content:"";position:absolute;left:-9px;right:-9px;top:18px;height:3px;background:#f4efe4;z-index:0;clip-path:polygon(0 0,9px 0,9px 100%,0 100%,0 0,100% 0,100% 100%,calc(100% - 9px) 100%,calc(100% - 9px) 0)}
+.lc b{font-size:14px;line-height:1.200;text-align:center;overflow-wrap:anywhere}
+.lc.nw .ill{outline:4px solid #5fd08e}.lc.nw time{background:#5fd08e}
+#jg .ls{display:flex}#jg .ls button{width:72px;min-height:150px;border:2px dashed #f4efe4a0;border-radius:14px;background:#ffffff14;color:#f4efe4;font-weight:800;font-size:14px;display:grid;place-content:center;justify-items:center;gap:4px}
+#jg .ls i{font-style:normal;font-size:24px;line-height:1}#jg .ls button:hover{background:#ffffff2e}#jg .ls button[aria-pressed=true]{background:#f4c21f;border-color:#f4c21f;border-style:solid;color:#16382a}
+.thn{display:grid;grid-template-columns:repeat(3,1fr);gap:7%;padding:9% 7%;height:100%;background:linear-gradient(#f4efe4,#f4efe4) 0 81%/100% 4px no-repeat #7a3b5c}.thn i{font-style:normal;display:flex;flex-direction:column;min-height:0}.thn .ill{flex:1 1 0;min-height:0;aspect-ratio:auto;border-radius:6px}.thn .ill img{object-fit:cover!important}
+.thn b{font:800 clamp(10px,1.100em,16px)/1 "Nunito Sans",sans-serif!important;background:#f4efe4;color:#16382a;border-radius:99px;text-align:center;padding:4px 0;margin-top:10%}
+@media(prefers-reduced-motion:no-preference){.lc.nw{animation:lnw .45s ease-out}@keyframes lnw{from{transform:translateY(-26px);opacity:0}}}
+@media(max-width:600px){.lnow>.ill{height:auto;min-height:190px;max-height:34vh}.lc{width:104px}#jg .ls button{width:70px}}

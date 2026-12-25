@@ -1,6 +1,6 @@
 # La Rueda del Saber
 
-Trivial en español con multijugador por enlace (tableros, dado y casillas especiales) y veintiséis juegos de mesa, de cartas y de grupo, también por enlace.
+Trivial en español con multijugador por enlace (tableros, dado y casillas especiales) y veintisiete juegos de mesa, de cartas y de grupo, también por enlace.
 
 - `index.html`: el juego y las preguntas.
 - `multi.js`, `multi.css`: tablero, reglas y salas. La página de quien crea la sala lleva la partida.
@@ -9,6 +9,7 @@ Trivial en español con multijugador por enlace (tableros, dado y casillas espec
 - `cruce.js`, `dic.js`: Cruce de letras y su diccionario, derivado de github.com/lorenbrichter/Words (CC0).
 - `unicornios.js`: Unicornios revueltos, juego de cartas con mazo propio.
 - `isla.js`: Isla nueva, de colonizar una isla de hexágonos.
+- `linea.js`: La línea del arte, de ordenar obras de arte por fecha, a solas o entre varios.
 - `juegos-reglas.js`: reglas de los juegos de mesa. `juegos.js`, `juegos.css`: inicio, salas y tableros de esos juegos.
 - `net.js`: conexión entre jugadores mediante los servidores MQTT públicos de EMQX y HiveMQ. Solo viajan apodos y jugadas.
 - `mqtt.min.js`: MQTT.js 5.18.0 (licencia MIT).
