@@ -272,7 +272,7 @@ const TH={
 const thumb=id=>`<span class="th">${typeof TH[id]==='function'?TH[id]():TH[id]}</span>`;
 const REASON={linea:'Cuatro en raya.',lleno:'El tablero está lleno.',fichas:'Nadie puede jugar más: se cuentan las fichas.',sinmov:'El rival no puede mover.',sinfichas:'El rival se queda sin fichas.',repite:'La posición se ha repetido tres veces.',cincuenta:'Demasiadas jugadas sin capturas.',mate:'Jaque mate.',ahogado:'Rey ahogado.',material:'No quedan piezas para dar mate.',flota:'Toda la flota rival está hundida.',puntos:'Llega a los puntos acordados.',cierre:'La ronda se ha cerrado.',domino:'Se queda sin fichas.',casa:'Todas sus fichas están en la meta.',parejas:'Ya no quedan cartas.',cartas:'Se queda sin cartas.',mazo:'No quedan cartas que robar: gana quien tiene menos.',rinde:'El rival se rinde.',acuerdo:'Tablas de común acuerdo.'};
 if(window.CARTAS){const x=window.CARTAS({R,esc,range,names,CHP,PCOL,th});Object.assign(U,x.U);Object.assign(TH,x.TH);Object.assign(REASON,x.REASON);
-  for(const M of [window.GRUPO,window.CRUCE])if(M){const y=M({R,esc,range,names,PCOL,th,...x.H});Object.assign(U,y.U);Object.assign(TH,y.TH);Object.assign(REASON,y.REASON)}}
+  for(const M of [window.GRUPO,window.CRUCE,window.ISLA])if(M){const y=M({R,esc,range,names,PCOL,th,...x.H});Object.assign(U,y.U);Object.assign(TH,y.TH);Object.assign(REASON,y.REASON)}}
 const IDS=Object.keys(U),GRP=[['Juegos de cartas',['ultima','brisca','mus','chinchon','escoba','tute','cinquillo','mentiroso','burro','siete','poker','blackjack'].filter(k=>U[k])]];GRP.unshift(['Juegos de mesa',IDS.filter(k=>!GRP[0][1].includes(k)&&!U[k].grupo)]);
 if(IDS.some(k=>U[k].grupo))GRP.unshift(['Juegos de grupo',IDS.filter(k=>U[k].grupo)]);
 const fit=(id,n)=>Math.min(n,RULES[id].fit?RULES[id].fit(n):RULES[id].max);
@@ -296,9 +296,9 @@ function Host(saved,local,publish,first){
       const l=S.pl.filter(p=>p.on);if(l.length<K().min)return;
       // En cada partida empieza otra persona, y quien solo miraba entra a jugar.
       if(S.no++)S.pl.push(S.pl.shift());else if(!local)S.pl=R.mix(S.pl);
-      S.st=S.pl.filter(p=>p.on).slice(0,fit(S.g,l.length)).map(p=>p.p);S.s=K().init(S.st.length,S.cfg);S.k++;S.ph='play';S.w=null;S.dr=-1;offAt=0;out()},
+      S.st=S.pl.filter(p=>p.on).slice(0,fit(S.g,l.length)).map(p=>p.p);S.s=K().init(S.st.length,S.cfg,local);S.k++;S.ph='play';S.w=null;S.dr=-1;offAt=0;out()},
     lobby(){S.ph='lobby';S.k++;S.pl=S.pl.filter(p=>p.on);S.s=null;S.w=null;out()},
-    skip(){if(S.ph==='play'&&K().auto){const i=seatNow();if(play(i,K().auto(S.s)))out()}},
+    skip(){if(S.ph==='play'&&K().auto){const i=seatNow();if(play(i,K().auto(S.s,i)))out()}},
     act(id,a){
       if(!a||typeof a!=='object'||a.k!==S.k||S.ph!=='play')return;const i=local?seatNow():S.st.indexOf(id);if(i<0||i==null)return;
       if(a.t==='quit'){if(!K().duel)return;S.k++;finish({w:[1-i],r:'rinde'});return out()}
@@ -443,13 +443,13 @@ function ctx(g,S,fresh){
 function draw(g,S,c){
   const B=$('jg-board'),P=$('jg-panel'),X=U[S.g],s=S.s,local=g.mode==='local';c.panel=P;P.innerHTML='';
   // En un solo dispositivo, los juegos con fichas ocultas piden pasar la pantalla antes de enseñarlas.
-  const lock=local&&RULES[S.g].hidden&&X.lock?.(s)!==false&&!c.end&&s.ph!=='rd'&&g.eye!==`${S.no}.${s.rd||0}.${s.ph}.${c.turn}`;
+  const eye=`${S.no}.${X.eye?X.eye(s):`${s.rd||0}.${s.ph}`}.${c.turn}`,lock=local&&RULES[S.g].hidden&&X.lock?.(s)!==false&&!c.end&&s.ph!=='rd'&&g.eye!==eye;
   const note=X.note(s,c),who=X.who?.(s,c)||(c.end?(S.w.w.length?`¡Gana${S.w.w.length>1?'n':''} ${names(c,S.w.w)}!`:'Empate'):s.ph==='rd'?'Fin de la ronda':s.ph==='put'?local?`Flota de ${c.n(c.turn)}`:'Colocad vuestras flotas':c.me>=0&&!local&&RULES[S.g].can(s,c.me)?'Te toca':`Turno de ${c.n(c.turn)}`);
   $('jg-who').textContent=who;
   $('jg-hint').textContent=bar(c.end?REASON[S.w.r]:note,c.end?'':lock?'':c.can?X.hint(c):c.me<0?'Estás mirando la partida.':'');
   if(lock){
     B.innerHTML=`<div class="jg-lock"><h3>Pasa el dispositivo a ${esc(c.n(c.turn))}</h3><p>${esc(note)}</p><button class="mj-btn" id="jg-eye">Soy ${esc(c.n(c.turn))}, ver mi juego</button></div>`;
-    $('jg-eye').onclick=()=>{g.eye=`${S.no}.${s.rd||0}.${s.ph}.${c.turn}`;c.again()};
+    $('jg-eye').onclick=()=>{g.eye=eye;c.again()};
   }else X.paint(B,c);
   if(c.end){
     const wins=S.pl.filter(p=>S.sc[p.p]).map(p=>`${esc(p.n)}: ${S.sc[p.p]}`).join(' · ');
@@ -500,7 +500,7 @@ function setup(id){
 // Pantalla de inicio: elegir juego
 function hub(){
   stop();route='inicio';
-  $('lead').textContent='Un trivial con miles de preguntas y otros veinticuatro juegos de mesa, de cartas y de grupo. Elige uno, envía el enlace a tus amigos y jugad cada uno desde su móvil, sin cuenta ni instalar nada.';
+  $('lead').textContent='Un trivial con miles de preguntas y otros veinticinco juegos de mesa, de cartas y de grupo. Elige uno, envía el enlace a tus amigos y jugad cada uno desde su móvil, sin cuenta ni instalar nada.';
   $('topbtns').innerHTML='';
   view.innerHTML=`<div id="jg"><h2 style="font-size:32px;margin-bottom:16px">¿A qué jugamos?</h2>
     <section class="jg-tri"><div><h3>Trivial</h3><p>Lanza el dado, responde y gana porciones en tableros distintos. De 2 a 8 jugadores.</p><div class="jg-row"><button class="cta" data-go="multi">Jugar con amigos</button><button class="ghost" data-go="temas">Practicar preguntas</button></div></div></section>
