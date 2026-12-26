@@ -174,7 +174,7 @@ function Host(saved,local,publish){
   function ask(kind,c,extra=0){
     // cfg.tp[c] marca los temas descartados de cada categoría.
     const list=(topics,level)=>{const l=[];CATS[c].subs.forEach((s,si)=>{if(topics&&S.cfg.tp[c]>>si&1)return;s.preguntas.forEach((_,i)=>{
-      const hard=i>=100;if(!(level&&(S.cfg.dif==='dificil'&&!hard||S.cfg.dif==='normal'&&hard)))l.push([si,i])})});return l};
+      const hard=i>=100&&i<200||i>=300;if(!(level&&(S.cfg.dif==='dificil'&&!hard||S.cfg.dif==='normal'&&hard)))l.push([si,i])})});return l};
     const all=[[1,1],[1,0],[0,0]].map(x=>list(...x)).find(l=>l.length);
     let free=all.filter(([s,i])=>!used.has(`${c}.${s}.${i}`));
     if(!free.length){all.forEach(([s,i])=>used.delete(`${c}.${s}.${i}`));free=all}
