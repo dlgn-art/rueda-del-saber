@@ -108,6 +108,8 @@ function startMini(s,duel){
   s.m=m;s.ph='mini';pl.forEach(i=>{if(i>=s.h)m.r[i]=MG[g].bot(m,i)});
   if(pl.every(i=>m.r[i]!=null))endMini(s);
 }
+// Cada jugarreta que recibe la máquina le quita un 12 %
+const pen=(D,v)=>D.pen?D.pen(v):D.low?Math.min(D.max,Math.max(v+1,Math.ceil(v*1.12))):Math.max(0,Math.min(v-1,Math.floor(v*.88)));
 const DIR=(g,a,b)=>MG[g].low?b-a:a-b; // positivo si a es mejor que b
 function endMini(s){
   const m=s.m,D=MG[m.g];
@@ -135,7 +137,10 @@ const rank=s=>range(s.np,i=>i).sort((x,y)=>s.w[y]-s.w[x]||s.c[y]-s.c[x]);
 function raw(s,i,a){
   const b=B[s.b];
   if(s.ph==='res'){if(a.t!=='sig')return 0;afterMini(s);return 1}
-  if(s.ph==='mini'){if(a.t!=='pt'||!int(a.v,0,MG[s.m.g].max))return 0;s.m.r[i]=a.v;if(s.m.pl.some(j=>s.m.r[j]==null))return 2;endMini(s);return 1}
+  if(s.ph==='mini'){if(a.t!=='pt'||!int(a.v,0,MG[s.m.g].max))return 0;const m=s.m,D=MG[m.g];m.r[i]=a.v;
+    // Golpes a la máquina o, en un solo móvil, a quien ya había jugado: tres por rival como mucho
+    if(Array.isArray(a.b)&&!D.choice){const n={};a.b.slice(0,24).forEach(j=>{if(int(j,0,s.np-1)&&j!==i&&m.pl.includes(j)&&m.r[j]!=null&&!(m.k==='equipos'&&m.tm[j]===m.tm[i])&&(n[j]=(n[j]||0)+1)<4)m.r[j]=pen(D,m.r[j])})}
+    if(s.m.pl.some(j=>s.m.r[j]==null))return 2;endMini(s);return 1}
   if(s.ph==='turno'){
     if(a.t==='dado'){
       const d=s.fx>=1&&s.fx<=10?[s.fx]:s.fx===11?[1+rnd(10),1+rnd(10)]:[1+rnd(10)];s.le=d.reduce((x,y)=>x+y,0);say(s,'d',i,...d);s.fx=0;advance(s);return 1}
@@ -192,7 +197,7 @@ G.fiesta={min:1,max:8,need:()=>window.F3D?.load(),
     return r},
   auto:(s,i)=>think(s,i),
   over:s=>s.fin?{w:(r=>r.filter(i=>i<s.h&&s.w[i]===s.w[r[0]]&&s.c[i]===s.c[r[0]]))(rank(s)),r:'fiesta'}:null};
-Object.assign(R,{fiB:B,fiIT:IT,fiDist:dist,fiRank:rank,fiThink:think});
+Object.assign(R,{fiB:B,fiIT:IT,fiDist:dist,fiRank:rank,fiPen:pen,fiThink:think});
 
 /* ---------- Personajes ---------- */
 const eyes=(x1,x2,y,r=2)=>`<g fill="#1d211f"><circle cx="${x1}" cy="${y}" r="${r}"/><circle cx="${x2}" cy="${y}" r="${r}"/></g><g fill="#fff"><circle cx="${x1+.7}" cy="${y-.7}" r="${r*.35}"/><circle cx="${x2+.7}" cy="${y-.7}" r="${r*.35}"/></g>`,smile=(y,w=3)=>`<path d="M${20-w} ${y}q${w} ${w} ${w*2} 0" fill="none" stroke="#1d211f" stroke-width="1.500" stroke-linecap="round"/>`;
@@ -293,6 +298,12 @@ const KIND={todos:'Todos contra todos',equipos:'Por equipos',uno:'Uno contra tod
 const sides=(c,m)=>m.k==='equipos'?`<div class="fi-tm">${[0,1].map(t=>`<div class="t${t}"><b>Equipo ${t?'naranja':'azul'}</b>${m.pl.filter(i=>m.tm[i]===t).map(i=>`<span>${ava(i)}${esc(nm(c,i))}</span>`).join('')}</div>`).join('<strong>contra</strong>')}</div>`
   :m.k==='uno'||m.k==='duelo'?(()=>{const x=m.k==='uno'?m.pl.filter(i=>m.tm[i]):[m.pl[0]],y=m.pl.filter(i=>!x.includes(i));return `<div class="fi-tm"><div class="t1">${x.map(i=>`<span>${ava(i)}${esc(nm(c,i))}</span>`).join('')}</div><strong>contra</strong><div class="t0">${y.map(i=>`<span>${ava(i)}${esc(nm(c,i))}</span>`).join('')}</div></div>`})():'';
 const waitTxt=(c,m)=>{const l=m.pl.filter(i=>m.r[i]==null);return l.length?`Falta${l.length>1?'n':''} ${and(l.map(i=>nm(c,i)))}.`:''};
+// Marcadores en directo y jugarretas (fiesta-vivo.js). Vive en g para que siga mientras esperas a los demás.
+function vivo(c){
+  const s=c.s,m=s.m,g=c.g,D=window.FIESTA_M[m.g],k=`${s.id}.${m.sd}.${g.mode==='local'?c.me:''}`;if(D.choice||!window.FIESTA_V)return null;
+  if(g.vk===k&&g.vivo)return g.vivo;g.vivo?.stop();g.vk=k;const mode=s.h<2?'solo':g.mode==='local'?'local':'sala';if(mode==='local'&&g.vl?.sd!==m.sd)g.vl={sd:m.sd,rec:{},pend:{}};
+  g.onCast=(i,o)=>g.vivo?.msg(i,o);
+  return g.vivo=window.FIESTA_V.make({get m(){return g.S?.s?.m?.sd===m.sd?g.S.s.m:m},D,me:c.me,h:s.h,mode,pen:R.fiPen,name:i=>esc(nm(c,i)),ava,loc:mode==='local'?g.vl:null,on:i=>!!g.S.pl.find(p=>p.p===g.S.st[i])?.on,cast:o=>g.cast?.(o)})}
 function mini(E,c){
   const s=c.s,m=s.m,D=window.FIESTA_M[m.g],g=c.g,key=`${s.id}.${m.sd}.${c.me}`,old=E.querySelector('#fi-mini');g.fc=c;
   if(c.can&&c.ui.res==null){
@@ -303,18 +314,20 @@ function mini(E,c){
         <button class="mj-btn big2" id="fi-go">${g.mode==='local'&&s.h>1?`Soy ${esc(nm(c,c.me))}: ¡empezar!`:'¡Empezar!'}</button>${D.choice?'':'<button class="mj-btn alt" id="fi-try">Probar antes, sin que cuente</button>'}<p class="fi-wt" id="fi-wt"></p>`;
       if(d3())F.lineup($('fi-ln'),m.pl.map(i=>({i,mood:i===c.me?'cheer':'idle',h:m.k==='uno'&&m.tm[i]?1.1:.01,t:'#ffd23f'})),{bg:['#3a2a6b','#1f5f8c','#7a3148','#1f6a4a'][m.g%4],floor:['#e0457b','#ee7623','#2a78c9','#8a4fbf'][m.g%4]});$('fi-go').onclick=()=>run(0);if($('fi-try'))$('fi-try').onclick=()=>run(1);mini(E,g.fc)};
     const run=async test=>{
-      const M=$('fi-mini');M.innerHTML=`<p class="fi-kd">${D.n}${test?' · prueba':''}</p><div class="fm fm-${D.id}"></div><p class="fi-wt" id="fi-wt"></p>`;const F=M.querySelector('.fm');M.scrollIntoView({block:'start',behavior:'instant'});
+      const M=$('fi-mini');M.innerHTML=`<p class="fi-kd">${D.n}${test?' · prueba':''}</p><div id="fi-vs"></div><div class="sb"><div class="fm fm-${D.id}"></div><div class="sb-o"></div></div><p class="fi-wt" id="fi-wt"></p>`;const F=M.querySelector('.fm'),V=vivo(c);V?.mount($('fi-vs'));M.scrollIntoView({block:'start',behavior:'instant'});
+      if(V&&!test&&!V.done)await new Promise(r=>V.ready(F,r));
       if(!D.choice)for(const t of ['3','2','1']){F.innerHTML=`<div class="fi-321">${t}</div>`;await new Promise(r=>setTimeout(r,600));if(!F.isConnected)return}
-      F.innerHTML='';let done=0;
+      F.innerHTML='';let done=0;V?.begin(M.querySelector('.sb'),test);
       // En un solo móvil cada persona recibe un azar distinto, para que mirar al anterior no dé ventaja.
-      D.play(F,{r:window.FIESTA_SEED(m.sd+(g.mode==='local'?c.me*7919:0)+(test?1+rnd(1e6):0)),solo,m,n:s.np,me:c.me,end:v=>{if(done||!F.isConnected)return;done=1;v=Math.max(0,Math.min(D.max,Math.round(v)));
+      D.play(F,{r:window.FIESTA_SEED(m.sd+(g.mode==='local'?c.me*7919:0)+(test?1+rnd(1e6):0)),solo,m,n:s.np,me:c.me,v:V,end:v=>{if(done||!F.isConnected)return;done=1;V?.end();const b=V&&!test?V.hits.slice():[];v=Math.max(0,Math.min(D.max,Math.round(v)));
         if(test)return intro(`En la prueba: <b>${D.f(v,m)}</b>.`);
-        if(g.ui!==ui&&g.ui.res!=null)return;g.ui.res=v;g.fc.send({t:'pt',v})}})};
+        if(g.ui!==ui&&g.ui.res!=null)return;g.ui.res=v;g.ui.hb=b;g.fc.send({t:'pt',v,b})}})};
     E.innerHTML=`<div class="fi-mini" id="fi-mini" data-key="${key}"></div>`;intro();return}
   // Si el resultado se perdió por el camino, se vuelve a enviar.
-  if(c.can&&c.ui.res!=null){const v=c.ui.res,ui=c.ui;setTimeout(()=>{if(g.ui===ui&&!ui.sent)g.fc.send({t:'pt',v})},50)}
+  if(c.can&&c.ui.res!=null){const v=c.ui.res,b=c.ui.hb,ui=c.ui;setTimeout(()=>{if(g.ui===ui&&!ui.sent)g.fc.send({t:'pt',v,b})},50)}
+  const V=g.mode!=='local'&&s.h>1?vivo(c):null;
   E.innerHTML=`<div class="fi-mini"><p class="fi-kd">${KIND[m.k]}</p><h3>${D.n}</h3>${c.ui.res!=null&&!D.choice?`<p class="fi-you">${D.f(c.ui.res,m)}</p>`:c.ui.res!=null?'<p>Tu elección está guardada.</p>':`${sides(c,m)}<p>${D.d}</p>`}
-    <ul class="fi-ls">${m.pl.map(i=>`<li>${ava(i)}<b>${esc(nm(c,i))}</b><span>${m.r[i]==null&&!(i===c.me&&c.ui.res!=null)?'Jugando…':'Listo'}</span></li>`).join('')}</ul></div>`;
+    <ul class="fi-ls">${m.pl.map(i=>`<li>${ava(i)}<b>${esc(nm(c,i))}</b><span>${m.r[i]==null&&!(i===c.me&&c.ui.res!=null)?'Jugando…':'Listo'}</span></li>`).join('')}</ul>${V?`<p class="fi-wt">${m.pl.includes(c.me)?'Ya has acabado, pero puedes seguir molestando a los que quedan.':'No juegas este, pero el público también puede molestar.'}</p><div id="fi-vs"></div>`:''}</div>`;V?.mount($('fi-vs'));
 }
 function result(E,c){
   const s=c.s,m=s.m,D=window.FIESTA_M[m.g],W=m.w,ord=m.pl.slice().sort((a,b)=>W.includes(b)-W.includes(a)||m.pz[b]-m.pz[a]||(D.choice?0:DIR(m.g,m.r[b],m.r[a])));
@@ -348,13 +361,13 @@ function panel(c){
   else if(s.ph==='duelo'){P.innerHTML=rv();on('[data-r]',e=>c.send({t:'reta',r:+e.dataset.r}))}
 }
 const U={fiesta:{n:'El Fiestón',grupo:1,time:'20 a 45 min',d:'Una fiesta en 3D: tableros largos, coronas, objetos y treinta y un minijuegos. También a solas contra la máquina.',col:(s,i)=>FC[i%8],
-  rules:[`Lanza el dado y recorre el tablero. Gana quien acabe con más <b>coronas</b>; si hay empate, quien tenga más <b>monedas</b>.`,`Al pasar por la casilla de la corona puedes comprarla por <b>${COST} monedas</b>. Después aparece en otro sitio.`,'Cuando todos han tirado llega un <b>minijuego</b>: todos contra todos, por equipos o uno contra todos. Cada persona juega en su móvil y los premios son monedas.','Las casillas dan o quitan monedas, regalan objetos, abren la tienda, provocan duelos o despiertan al mapache. Debajo del tablero tienes la lista.','Puedes llevar hasta tres <b>objetos</b> y usar uno por turno, antes de tirar.','En las dos últimas rondas, las casillas azules y rojas valen el doble. Al final se regalan dos coronas: a quien más minijuegos ha ganado y otra por sorpresa.'],
+  rules:[`Lanza el dado y recorre el tablero. Gana quien acabe con más <b>coronas</b>; si hay empate, quien tenga más <b>monedas</b>.`,`Al pasar por la casilla de la corona puedes comprarla por <b>${COST} monedas</b>. Después aparece en otro sitio.`,'Cuando todos han tirado llega un <b>minijuego</b>: todos contra todos, por equipos o uno contra todos. En una sala salís todos a la vez, cada persona en su móvil, y ves cómo van los rivales. En un solo móvil se juega por turnos contra la repetición de los demás. Los premios son monedas.','Mientras juegas se carga una <b>jugarreta</b>: tinta, terremoto, boca abajo, hielo, acelerón, encoger o pelmas. Cuando esté lista, toca a un rival para fastidiarlo. Cada golpe a la máquina, o a quien ya ha jugado en el mismo móvil, le baja la puntuación un 12 %.','Las casillas dan o quitan monedas, regalan objetos, abren la tienda, provocan duelos o despiertan al mapache. Debajo del tablero tienes la lista.','Puedes llevar hasta tres <b>objetos</b> y usar uno por turno, antes de tirar.','En las dos últimas rondas, las casillas azules y rojas valen el doble. Al final se regalan dos coronas: a quien más minijuegos ha ganado y otra por sorpresa.'],
   who:(s,c)=>{if(c.end){const r=R.fiRank(s),w=r.filter(i=>eq(s,i,r[0]));return `¡Gana${w.length>1?'n':''} ${and(w.map(i=>nm(c,i)))}!`}
     const T=nm(c,s.t),mine=(c.g.mode!=='local'||s.h===1)&&c.me===s.t;return s.ph==='mini'?'¡Minijuego!':s.ph==='res'?'Resultado':mine?'Te toca':`Turno de ${T}`},
   stat:()=>'',note:()=>'',hint:c=>({turno:'Usa un objeto si quieres y lanza el dado.',ruta:`El camino se divide. Te quedan ${pl(c.s.le,'paso','pasos')}.`,corona:'¡Has llegado a la corona!',tienda:`La tienda. Tienes ${pl(c.s.c[c.me],'moneda','monedas')}.`,duelo:'Elige con quién te bates.',mini:'',res:''})[c.s.ph],
   anim,
   paint(E,c){
-    const {s,me}=c;if(c.end)return final(E,c);if(s.ph==='mini')return mini(E,c);
+    const {s,me}=c;if(s.ph!=='mini'&&c.g.vivo){c.g.vivo.stop();c.g.vivo=null}if(c.end)return final(E,c);if(s.ph==='mini')return mini(E,c);
     if(s.ph==='res'){result(E,c);if(c.can){const t=c.ui.t0??=Date.now(),l=Math.max(0,1800-(Date.now()-t));c.panel.innerHTML=`<button class="mj-btn big2" id="fi-nx" ${l?'disabled':''}>${s.m.k==='duelo'?'Seguir':s.rd>=s.ro?'Ver el final':`Empezar la ronda ${s.rd+1}`}</button>`;const b=$('fi-nx');b.onclick=()=>c.send({t:'sig'});if(l)setTimeout(()=>b.disabled=false,l)}return}
     const go=c.can&&s.ph==='ruta'?B[s.b].nx[s.p[me]]:[];const op=E.querySelector('.fi-leg')?.open;show(E,c,vis(s),go,n=>c.send({t:'ruta',i:n}));if(op)E.querySelector('.fi-leg').open=true;
     if(!d3())go.forEach((n,j)=>{const q=E.querySelector(`[data-n="${n}"]`);q.querySelector('.ic').outerHTML=`<text class="fi-abt" y="2">${j?'B':'A'}</text>`;q.onclick=()=>c.send({t:'ruta',i:n})});

@@ -12,6 +12,7 @@ Trivial en español con multijugador por enlace (tableros, dado y casillas espec
 - `linea.js`: La línea del arte, de ordenar obras de arte por fecha, a solas o entre varios.
 - `juegos-reglas.js`: reglas de los juegos de mesa. `juegos.js`, `juegos.css`: inicio, salas y tableros de esos juegos.
 - `fiesta.js`, `fiesta-minis.js`, `fiesta3d.js`, `fiesta-minis3d.js`: El Fiestón, tablero en 3D con coronas y 31 minijuegos.
+- `fiesta-vivo.js`: rivales en directo y jugarretas durante los minijuegos.
 - `three-r188.js`: partes de three.js r188 (licencia MIT) que usa El Fiestón. Se carga solo al abrir ese juego.
 - `net.js`: conexión entre jugadores mediante los servidores MQTT públicos de EMQX y HiveMQ. Solo viajan apodos y jugadas.
 - `mqtt.min.js`: MQTT.js 5.18.0 (licencia MIT).

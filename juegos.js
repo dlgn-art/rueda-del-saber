@@ -370,6 +370,7 @@ async function openRoom(code,asHost,first){
   };
   g.send=a=>{const act={...a,k:g.S.k};if(g.host)g.host.act(PID,act);else put({jg:{...mine,a:act}})};
   put({jg:{...mine}});room.onPeers(c=>{if(G===g)readers(c.peers)});
+  g.cast=o=>room.cast?.(o);room.onCast?.((p,o)=>{const i=G===g&&g.S?.st?g.S.st.indexOf(p.presence?.jg?.p):-1;if(i>=0)g.onCast?.(i,o)});
   if(asHost)become();else msg('<h2>Esperando a la sala</h2><p class="mj-sub">En cuanto quien la creó abra su enlace, entrarás automáticamente.</p>');
   const hostHere=()=>room.peers().some(p=>p.presence?.jg?.g===code&&p.presence.jg.h);let downAt=0;
   const iv=setInterval(()=>{
@@ -378,7 +379,7 @@ async function openRoom(code,asHost,first){
     warn(downAt&&Date.now()-downAt>4000?'Sin conexión con la sala. Se reintenta sola; si no vuelve, comprueba tu conexión a internet.'
       :!g.host&&g.S&&Date.now()-g.seen>5000&&!hostHere()?'Quien creó la sala se ha desconectado. La partida sigue cuando vuelva a abrir su enlace.'
       :gone.length?`${gone.join(' y ')} ${gone.length>1?'se han desconectado y pueden':'se ha desconectado y puede'} volver con el mismo enlace.${RULES[g.S.g].auto?' Mientras tanto, sus turnos se juegan solos.':''}`:'')},500);
-  g.stop=()=>{clearInterval(iv);room.close()};
+  g.stop=()=>{clearInterval(iv);g.vivo?.stop();room.close()};
 }
 
 /* ---------- Pantallas ---------- */
