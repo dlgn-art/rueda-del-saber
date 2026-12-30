@@ -11,6 +11,7 @@ Trivial en español con multijugador por enlace (tableros, dado y casillas espec
 - `isla.js`: Isla nueva, de colonizar una isla de hexágonos.
 - `linea.js`: La línea del arte, de ordenar obras de arte por fecha, a solas o entre varios.
 - `juegos-reglas.js`: reglas de los juegos de mesa. `juegos.js`, `juegos.css`: inicio, salas y tableros de esos juegos.
+- `fiesta.js`, `fiesta-minis.js`: El Fiestón, tablero con coronas y minijuegos.
 - `net.js`: conexión entre jugadores mediante los servidores MQTT públicos de EMQX y HiveMQ. Solo viajan apodos y jugadas.
 - `mqtt.min.js`: MQTT.js 5.18.0 (licencia MIT).
 - `img/`: imágenes de Wikimedia Commons; cada una lleva su autor y licencia dentro del juego.

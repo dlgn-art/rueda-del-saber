@@ -272,9 +272,10 @@ const TH={
 const thumb=id=>`<span class="th">${typeof TH[id]==='function'?TH[id]():TH[id]}</span>`;
 const REASON={linea:'Cuatro en raya.',lleno:'El tablero está lleno.',fichas:'Nadie puede jugar más: se cuentan las fichas.',sinmov:'El rival no puede mover.',sinfichas:'El rival se queda sin fichas.',repite:'La posición se ha repetido tres veces.',cincuenta:'Demasiadas jugadas sin capturas.',mate:'Jaque mate.',ahogado:'Rey ahogado.',material:'No quedan piezas para dar mate.',flota:'Toda la flota rival está hundida.',puntos:'Llega a los puntos acordados.',cierre:'La ronda se ha cerrado.',domino:'Se queda sin fichas.',casa:'Todas sus fichas están en la meta.',parejas:'Ya no quedan cartas.',cartas:'Se queda sin cartas.',mazo:'No quedan cartas que robar: gana quien tiene menos.',rinde:'El rival se rinde.',acuerdo:'Tablas de común acuerdo.'};
 if(window.CARTAS){const x=window.CARTAS({R,esc,range,names,CHP,PCOL,th});Object.assign(U,x.U);Object.assign(TH,x.TH);Object.assign(REASON,x.REASON);
-  for(const M of [window.GRUPO,window.CRUCE,window.ISLA,window.UNIC,window.LINEA])if(M){const y=M({R,esc,range,names,PCOL,th,...x.H});Object.assign(U,y.U);Object.assign(TH,y.TH);Object.assign(REASON,y.REASON)}}
+  for(const M of [window.GRUPO,window.CRUCE,window.ISLA,window.UNIC,window.LINEA,window.FIESTA])if(M){const y=M({R,esc,range,names,PCOL,th,...x.H});Object.assign(U,y.U);Object.assign(TH,y.TH);Object.assign(REASON,y.REASON)}}
 const IDS=Object.keys(U),GRP=[['Juegos de cartas',['ultima','unic','brisca','mus','chinchon','escoba','tute','cinquillo','mentiroso','burro','siete','poker','blackjack'].filter(k=>U[k])]];GRP.unshift(['Juegos de mesa',IDS.filter(k=>!GRP[0][1].includes(k)&&!U[k].grupo)]);
-if(IDS.some(k=>U[k].grupo))GRP.unshift(['Juegos de grupo',IDS.filter(k=>U[k].grupo)]);
+if(IDS.some(k=>U[k].grupo))GRP.unshift(['Juegos de grupo',IDS.filter(k=>U[k].grupo&&k!=='fiesta')]);
+if(U.fiesta)GRP.unshift(['Party con minijuegos',['fiesta']]);
 const fit=(id,n)=>Math.min(n,RULES[id].fit?RULES[id].fit(n):RULES[id].max);
 const players=id=>{const g=RULES[id];return g.seats?`${g.seats} jugadores`:g.min===g.max?'2 jugadores':`${g.min} a ${g.max} jugadores`};
 const defaults=id=>Object.fromEntries((RULES[id].opts||[]).map(o=>[o.k,o.d]));
@@ -430,15 +431,16 @@ async function step(g,S){
   RULES[S.g].need?.()?.catch(()=>{});
   const c=ctx(g,S,fresh&&was?.ph==='play');
   if(S.g==='parchis'){$('jg-panel').innerHTML='';if(fresh)await animPar(g,c);c.busy=0;g.pos=S.s.f.map(f=>f.slice());g.lastD=S.s.d;g.lastX=S.s.x;if(G!==g||!$('jg-board'))return}
+  if(U[S.g].anim){await U[S.g].anim(g,c);if(G!==g||!$('jg-board'))return}
   draw(g,S,c);
 }
 function ctx(g,S,fresh){
   const s=S.s,K=RULES[S.g],local=g.mode==='local',turn=range(S.st.length,i=>i).find(i=>K.can(s,i));
   const me=local?turn??0:S.st.indexOf(PID),nm=S.st.map(p=>S.pl.find(x=>x.p===p)?.n||'Alguien');
   const c={g,s,me,turn,end:S.ph==='end',can:S.ph==='play'&&me>=0&&K.can(s,me)&&!g.ui.sent,ui:g.ui,fresh,flip:!local&&me===1,n:i=>nm[i]||'Alguien'};
-  c.send=a=>{if(g.ui.sent)return;g.ui.sent=1;const u=g.ui;draw(g,S,ctx(g,S,false));g.send(a);
-    setTimeout(()=>{if(G===g&&g.ui===u&&u.sent&&!g.busy){u.sent=0;draw(g,S,ctx(g,S,false))}},4000)}; // si la jugada no llega, se puede repetir
-  c.again=()=>draw(g,S,ctx(g,S,false));return c;
+  c.send=a=>{if(g.ui.sent)return;g.ui.sent=1;const u=g.ui;draw(g,g.S,ctx(g,g.S,false));g.send(a);
+    setTimeout(()=>{if(G===g&&g.ui===u&&u.sent&&!g.busy){u.sent=0;draw(g,g.S,ctx(g,g.S,false))}},4000)}; // si la jugada no llega, se puede repetir
+  c.again=()=>draw(g,g.S,ctx(g,g.S,false));return c;
 }
 function draw(g,S,c){
   const B=$('jg-board'),P=$('jg-panel'),X=U[S.g],s=S.s,local=g.mode==='local';c.panel=P;P.innerHTML='';
@@ -501,7 +503,7 @@ function setup(id){
 // Pantalla de inicio: elegir juego
 function hub(){
   stop();route='inicio';
-  $('lead').textContent='Un trivial con miles de preguntas y otros veintisiete juegos de mesa, de cartas y de grupo. Elige uno, envía el enlace a tus amigos y jugad cada uno desde su móvil, sin cuenta ni instalar nada.';
+  $('lead').textContent='Un trivial con miles de preguntas y otros veintiocho juegos: de mesa, de cartas, de grupo y una party con minijuegos. Elige uno, envía el enlace a tus amigos y jugad cada uno desde su móvil, sin cuenta ni instalar nada.';
   $('topbtns').innerHTML='';
   view.innerHTML=`<div id="jg"><h2 style="font-size:32px;margin-bottom:16px">¿A qué jugamos?</h2>
     <section class="jg-tri"><div><h3>Trivial</h3><p>Lanza el dado, responde y gana porciones en tableros distintos. De 2 a 8 jugadores.</p><div class="jg-row"><button class="cta" data-go="multi">Jugar con amigos</button><button class="ghost" data-go="temas">Practicar preguntas</button></div></div></section>
