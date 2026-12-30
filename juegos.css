@@ -254,3 +254,19 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 .fm-gol{position:relative;border-radius:14px;overflow:hidden}.fm-gol svg{display:block;width:100%}.fm-gol div{position:absolute;inset:14% 10%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#jg-board .fm-gol button{background:#0f3d20cc;color:#fff;border-radius:12px;font-size:15px}
 @media(max-width:600px){.fi-sc{grid-template-columns:1fr 1fr}.fi-sc .fia{width:30px;height:30px}.fi-d i{width:70px;height:70px;font-size:38px}.g-fiesta .jg-head .who{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.fi-t,#fi-k{transition:none}}
+/* El Fiestón en 3D */
+.f3{display:block;width:100%!important;height:100%!important;outline:0}
+.fi-b.d3{height:clamp(340px,54vh,620px);background:#16382a}#fi-3d{position:absolute;inset:0}
+#jg-board #fi-map{position:absolute;right:10px;bottom:10px;z-index:3;background:#16382ae6;color:#fff;border-radius:999px;padding:9px 16px;min-height:42px;font-weight:800;font-size:15px}
+#fi-ban{position:absolute;left:0;right:0;top:16%;text-align:center;pointer-events:none;opacity:0}#fi-ban b{display:inline-block;background:#e0457b;color:#fff;font:800 30px/1.1 Fraunces,Georgia,serif;padding:10px 30px;transform:skewX(-8deg);border:4px solid #fff;border-radius:10px;box-shadow:0 6px 0 #0004}
+#fi-ban.on{animation:fiban 1.4s ease-out both}#fi-ban.big.on{animation-duration:3.6s}@keyframes fiban{0%{opacity:0;transform:translateX(-70%)}16%{opacity:1;transform:translateX(4%)}24%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateX(70%)}}
+.fi-b.d3 #fi-fx{align-items:end;padding-bottom:64px}
+.fi-ln{height:200px;border-radius:14px;overflow:hidden;margin:0 0 14px;background:#3a2a6b}.fi-ln.tall{height:270px}
+.f3-w{position:relative;height:clamp(360px,60vh,620px);border-radius:14px;overflow:hidden;background:#16382a;touch-action:none}
+.f3-h{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;pointer-events:none;z-index:2}.f3-h>*{background:#16382ad9;color:#fff;border-radius:999px;padding:5px 14px;font-weight:800;font-size:18px}.f3-h>:empty{display:none}
+.f3-m{position:absolute;left:0;right:0;top:26%;text-align:center;pointer-events:none;z-index:2;font:800 34px/1.1 Fraunces,Georgia,serif;color:#fff;-webkit-text-stroke:7px #1d211f;paint-order:stroke fill;opacity:0;transform:scale(.6);transition:all .15s}.f3-m.on{opacity:1;transform:none}
+.f3-j{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:#ffffff40;border:3px solid #ffffffa0;pointer-events:none;opacity:0;display:grid;place-items:center;z-index:2}.f3-j.on{opacity:1}.f3-j i{width:44px;height:44px;border-radius:50%;background:#fff}
+.f3-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#jg-board .f3-f button{min-height:72px;border-radius:16px;background:#2a78c9;color:#fff;font-size:20px;touch-action:none}.f3-f .one{grid-column:1/-1}
+@media(max-width:600px){.fi-sc{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.fi-sc li{padding:4px 5px;gap:4px;min-height:56px}.fi-sc .fia{width:22px;height:22px;align-self:start}.fi-sc b{font-size:12px}.fi-sc em{font-size:13px;display:grid;line-height:1.2}.fi-sc i{font-size:11px;right:2px}.g-fiesta .fi-mini{padding:12px}}
+@media(prefers-reduced-motion:reduce){#fi-ban.on{animation:none;opacity:0}}
+.fi-sc u{text-decoration:none;white-space:nowrap}

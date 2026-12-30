@@ -8,18 +8,20 @@ const any=l=>l[rnd(l.length)];
 /* ---------- Tableros ----------
    c: contorno por el que se reparten las casillas; ty: tipo de cada una; br: atajos [desde, hasta, puntos, tipos].
    a azul, r roja, o objeto, e evento, d duelo, p mapache, s suerte, t tienda */
+const PAT='aaroaetadarsaoaeratadaeprasaaroadaesaratoadaerasapaoaetarada'; // tipos en orden; cada tablero empieza en un punto distinto
+const kinds=(n,k)=>'a'+range(n-1,i=>PAT[(i+k)%PAT.length]).join('');
 const B=[
- {n:'La feria',c:[[50,93],[22,93],[8,80],[13,62],[7,44],[9,22],[25,9],[50,12],[75,8],[91,21],[93,44],[87,62],[92,80],[78,93]],
-  ty:'aaroaetadarsaaeroatadaeprasa',br:[[[8,53],[92,53],[[21,55],[33,51],[50,55],[67,51],[79,55]],'asrea']],
+ {n:'La feria',N:60,k:1,c:[[80,150],[45,150],[15,145],[12,115],[38,108],[56,92],[40,75],[14,72],[10,40],[22,14],[50,12],[62,34],[80,50],[98,34],[110,12],[138,14],[150,40],[146,72],[120,75],[104,92],[122,108],[148,115],[145,145],[115,150]],
+  br:[[[56,92],[104,92],[[66,86],[77,83],[88,84]],'sde'],[[12,108],[45,150],[[25,124],[34,134]],'ro']],
   ev:'Tiovivo',evd:'Todos cambian de sitio entre sí.'},
- {n:'Isla volcán',c:[[50,94],[26,92],[9,82],[14,65],[6,48],[12,30],[28,20],[34,9],[60,8],[78,14],[92,26],[88,44],[94,60],[86,78],[74,92]],
-  ty:'aaoraetardaesaraatoardaepasa',br:[[[7,46],[89,40],[[20,45],[32,54],[50,58],[67,53],[78,43]],'daesr']],
-  ev:'Erupción',evd:'Quien esté en la mitad de arriba pierde 6 monedas.'},
- {n:'Estación espacial',c:[[50,94],[30,86],[10,92],[7,72],[17,54],[7,36],[10,12],[32,10],[50,20],[68,10],[90,12],[93,36],[83,54],[93,72],[90,92],[70,86]],
-  ty:'aaraoetardasaeoaatrdaeparsaa',br:[[[16,54],[50,19],[[29,49],[40,40],[48,30]],'sea'],[[84,54],[50,93],[[71,60],[60,69],[52,81]],'rao']],
+ {n:'Isla volcán',N:52,k:7,c:[[80,150],[45,148],[18,130],[28,104],[10,84],[14,52],[38,44],[34,16],[62,8],[84,24],[108,8],[136,20],[130,48],[150,64],[146,96],[124,104],[142,130],[116,150]],
+  br:[[[10,84],[150,64],[[24,82],[36,75],[47,66],[58,57],[71,51],[85,50],[98,53],[110,60],[122,66],[135,68]],'asreopsead'],[[38,44],[84,24],[[50,38],[61,33],[72,28]],'oar']],
+  ev:'Erupción',evd:'La lava alcanza a quien esté cerca del volcán: pierde 6 monedas.'},
+ {n:'Estación espacial',N:58,k:14,c:[[80,152],[52,140],[20,150],[10,122],[34,106],[12,88],[10,56],[34,48],[20,22],[48,10],[66,30],[80,52],[94,30],[112,10],[140,22],[126,48],[150,56],[148,88],[126,106],[150,122],[140,150],[108,140]],
+  br:[[[12,88],[80,52],[[25,83],[37,78],[49,73],[60,67],[70,60]],'sraeo'],[[148,88],[80,152],[[135,84],[122,87],[112,96],[104,107],[97,119],[90,132]],'raosep']],
   ev:'Agujero negro',evd:'Caes en una casilla al azar y la corona cambia de sitio.'},
- {n:'Museo de noche',c:[[50,94],[12,94],[8,90],[8,56],[8,14],[12,8],[50,8],[88,8],[92,14],[92,56],[92,90],[88,94]],
-  ty:'aaoaretadasraeaoartadaeprasa',br:[[[50,8],[50,93],[[50,20],[42,33],[50,46],[58,60],[50,74]],'eosar']],
+ {n:'Museo de noche',N:62,k:21,c:[[80,152],[40,152],[12,150],[10,124],[12,100],[36,98],[50,84],[36,70],[12,68],[10,40],[12,12],[40,10],[56,12],[60,34],[80,44],[100,34],[104,12],[120,10],[148,12],[150,40],[148,68],[124,70],[110,84],[124,98],[148,100],[150,124],[148,150],[120,152]],
+  br:[[[80,44],[80,152],[[80,56],[80,68],[80,80],[80,92],[80,104],[80,116],[80,128],[80,140]],'eosardso']],
   ev:'Alarma',evd:'Quien más monedas tiene suelta 8, que se reparten los demás.'}
 ];
 for(const b of B){
@@ -27,8 +29,8 @@ for(const b of B){
   for(let i=0;i<n;i++)for(let k=0;k<40;k++){const [p,q,r,s]=[c[(i+n-1)%n],c[i],c[(i+1)%n],c[(i+2)%n]],t=k/40;
     P.push([0,1].map(d=>.5*(2*q[d]+(r[d]-p[d])*t+(2*p[d]-5*q[d]+4*r[d]-s[d])*t*t+(3*q[d]-p[d]-3*r[d]+s[d])*t*t*t)))}
   const L=[0];P.forEach((p,i)=>{const q=P[(i+1)%P.length];L.push(L[i]+Math.hypot(q[0]-p[0],q[1]-p[1]))});
-  const N=b.N=b.ty.length,all=L[P.length];let j=0;
-  b.xy=range(N,i=>{const w=all*i/N;while(L[j+1]<w)j++;return P[j].map(v=>+v.toFixed(1))});b.nx=range(N,i=>[(i+1)%N]);b.tp=[...b.ty];
+  const N=b.N,all=L[P.length];let j=0;
+  b.xy=range(N,i=>{const w=all*i/N;while(L[j+1]<w)j++;return P[j].map(v=>+v.toFixed(1))});b.nx=range(N,i=>[(i+1)%N]);b.tp=[...kinds(N,b.k)];
   const near=p=>range(N,i=>i).sort((x,y)=>Math.hypot(b.xy[x][0]-p[0],b.xy[x][1]-p[1])-Math.hypot(b.xy[y][0]-p[0],b.xy[y][1]-p[1]))[0];
   for(const [f,t,pts,ty] of b.br){let from=near(f);pts.forEach((p,k)=>{const id=b.xy.length;b.xy.push(p);b.tp.push(ty[k]);b.nx.push([]);b.nx[from].push(id);from=id});b.nx[from].push(near(t))}
 }
@@ -53,7 +55,9 @@ const COST=20,HOLD=3;
 const say=(s,...x)=>{s.ev.push(x);s.en++;if(s.ev.length>60)s.ev.shift()};
 const coin=(s,i,d,why='')=>{d=Math.max(d,-s.c[i]);if(!d)return 0;s.c[i]+=d;if(d>0)s.gn[i]+=d;say(s,'c',i,d,why);return d};
 const last=s=>s.rd>s.ro-2; // recta final: las casillas azules y rojas valen el doble
-function moveCrown(s){const b=B[s.b],o=range(b.N,i=>i).filter(i=>b.tp[i]==='a'&&i!==s.k&&(s.k<0?i>7:dist(b,s.k,i)>6)&&!s.p.includes(i));s.k=any(o.length?o:range(b.N,i=>i).filter(i=>b.tp[i]==='a'&&i!==s.k));say(s,'k',s.k)}
+function moveCrown(s){const b=B[s.b],l=range(b.N,i=>i).filter(i=>b.tp[i]==='a'&&i!==s.k&&!s.p.includes(i)),lead=i=>Math.min(...s.p.map(p=>dist(b,p,i)));
+  // Los tableros son largos: la corona sale a una distancia que alguien pueda alcanzar en dos o tres turnos.
+  const o=l.filter(i=>{const d=lead(i);return d>=9&&d<=19});s.k=any(o.length?o:l);say(s,'k',s.k)}
 const give=(s,i,o=rnd(IT.length))=>{if(s.it[i].length>=HOLD){coin(s,i,5,'lleno');return}s.it[i].push(o);say(s,'o',i,o)};
 
 function advance(s){
@@ -86,7 +90,7 @@ function land(s){
   }else if(k==='e'){
     say(s,'n',t,'evento');
     if(s.b===0){const o=range(s.np,i=>i),turn=1+rnd(s.np-1),q=s.p.slice();o.forEach(i=>{s.p[i]=q[(i+turn)%s.np];say(s,'f',i,s.p[i])})}
-    else if(s.b===1)range(s.np,i=>{if(b.xy[s.p[i]][1]<50)coin(s,i,-6)});
+    else if(s.b===1)range(s.np,i=>{const [x,y]=b.xy[s.p[i]];if(Math.hypot(x-80,y-72)<54)coin(s,i,-6)});
     else if(s.b===2){s.p[t]=rnd(b.xy.length);say(s,'f',t,s.p[t]);moveCrown(s)}
     else{const m=Math.max(...s.c),r=any(range(s.np,i=>i).filter(i=>s.c[i]===m)),d=-coin(s,r,-8),o=mix(range(s.np,i=>i).filter(i=>i!==r));o.forEach((i,j)=>coin(s,i,Math.floor(d/o.length)+(j<d%o.length?1:0)))}
   }else if(k==='d'&&s.np>1){say(s,'n',t,'duelo');s.ph='duelo';return}
@@ -174,8 +178,8 @@ function think(s,i){
   if(s.ph==='mini')return {t:'pt',v:MG[s.m.g].bot(s.m,i)};
   return {t:'sig'};
 }
-G.fiesta={min:1,max:8,
-  opts:[{k:'b',l:'Tablero',o:B.map((b,i)=>[i,b.n]),d:0},{k:'ro',l:'Rondas',o:[[5,'5'],[8,'8'],[12,'12']],d:8},{k:'mq',l:'Si sois menos de cuatro',o:[[1,'Completar con la máquina'],[0,'Solo personas']],d:1}],
+G.fiesta={min:1,max:8,need:()=>window.F3D?.load(),
+  opts:[{k:'b',l:'Tablero',o:B.map((b,i)=>[i,b.n]),d:0},{k:'ro',l:'Rondas',o:[[5,'5'],[8,'8'],[12,'12'],[20,'20']],d:8},{k:'mq',l:'Si sois menos de cuatro',o:[[1,'Completar con la máquina'],[0,'Solo personas']],d:1}],
   init(h,cfg){
     const np=cfg.mq||h<2?Math.max(4,h):h,z=()=>range(np,()=>0),s={id:rnd(1e9),h,np,b:cfg.b,ro:cfg.ro,rd:1,t:0,ph:'turno',p:z(),c:range(np,()=>10),w:z(),it:range(np,()=>[]),
       wm:z(),st:z(),rj:z(),ob:z(),gn:z(),ls:range(np,()=>'a'),k:-1,le:0,go:-1,fx:0,us:0,sh:[],tr:[],og:[],m:null,bo:[],ev:[],en:0,fin:0};
@@ -235,43 +239,51 @@ const $=id=>document.getElementById(id),BOTS=['Tuerca','Chispa','Bulón'],nm=(c,
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const vis=s=>({id:s.id,en:s.en,p:s.p.slice(),c:s.c.slice(),w:s.w.slice(),k:s.k,it:s.it.map(x=>x.slice()),tr:s.tr.map(x=>x.slice()),t:s.t,rd:s.rd});
 const at=(s,v)=>{const b=B[s.b],by={};v.p.forEach((p,i)=>(by[p]??=[]).push(i));return v.p.map((p,i)=>{const l=by[p],n=l.length,j=l.indexOf(i),[x,y]=b.xy[p],a=j/n*6.283-1.57;return n>1?[x+Math.cos(a)*(n>4?4.6:3.4),y-1.5+Math.sin(a)*(n>4?4.2:3)]:[x,y-1.5]})};
+const F=window.F3D,d3=()=>!!F?.ok(),X3={B,TC,TI,FC};
 const ky=y=>Math.max(5,y-6);
 const board=(s,v,go=[])=>{const b=B[s.b],P=at(s,v);
-  return `<svg class="fi-map" viewBox="0 0 100 101" role="img" aria-label="Tablero ${b.n}">${SCN[s.b]}<g class="fi-way">${b.nx.map((l,i)=>l.map(j=>`<path d="M${b.xy[i]}L${b.xy[j]}"/>`).join('')).join('')}</g>
+  return `<svg class="fi-map" viewBox="0 0 160 160" role="img" aria-label="Tablero ${b.n}"><g transform="scale(1.6)">${SCN[s.b]}</g><g class="fi-way">${b.nx.map((l,i)=>l.map(j=>`<path d="M${b.xy[i]}L${b.xy[j]}"/>`).join('')).join('')}</g>
   ${b.xy.map(([x,y],i)=>`<g class="fi-sq ${go.includes(i)?'go':''}" data-n="${i}" transform="translate(${x} ${y})"><circle r="${go.includes(i)?4.6:3.7}" fill="${TC[b.tp[i]]}"/><g class="ic">${TI[b.tp[i]]}</g></g>`).join('')}
   ${v.tr.map(([n,o])=>`<g transform="translate(${b.xy[n][0]+2.8} ${b.xy[n][1]+2.6})"><circle r="2" fill="${FC[o%8]}" stroke="#fff" stroke-width=".4"/><path d="M-1.200.7q0-1.700 1.200-1.700t1.200 1.700z" fill="none" stroke="#fff" stroke-width=".5"/></g>`).join('')}
   <g id="fi-k" style="transform:translate(${b.xy[v.k][0]}px,${ky(b.xy[v.k][1])}px)"><circle r="6" fill="#ffd23f" opacity=".35"/>${CROWN}</g>
   ${v.p.map((_,i)=>`<g class="fi-t ${i===v.t?'on':''}" data-t="${i}" style="transform:translate(${P[i][0]}px,${P[i][1]}px)"><circle r="4.300" fill="#fff" stroke="${FC[i%8]}" stroke-width="1"/><svg x="-3.500" y="-3.500" width="7" height="7" viewBox="0 0 40 40">${FA[i%8]}</svg></g>`).join('')}</svg>`};
-const place=(s,v)=>{const P=at(s,v);document.querySelectorAll('.fi-t').forEach(e=>{const i=+e.dataset.t;e.style.transform=`translate(${P[i][0]}px,${P[i][1]}px)`;e.classList.toggle('on',i===v.t)});const k=$('fi-k'),[x,y]=B[s.b].xy[v.k];if(k)k.style.transform=`translate(${x}px,${ky(y)}px)`};
-const strip=(c,v)=>`<ul class="fi-sc">${range(c.s.np,i=>`<li class="${i===v.t?'on':''} ${i===c.me&&c.g.mode!=='local'?'me':''}" style="--k:${FC[i%8]}">${ava(i)}<span><b>${esc(nm(c,i))}</b><em>${crownI}${v.w[i]} ${coinI}${v.c[i]}</em>${v.it[i].length?`<i>${v.it[i].map(itI).join('')}</i>`:''}</span></li>`).join('')}</ul>`;
+const place=(s,v)=>{if(d3())return;const P=at(s,v);document.querySelectorAll('.fi-t').forEach(e=>{const i=+e.dataset.t;e.style.transform=`translate(${P[i][0]}px,${P[i][1]}px)`;e.classList.toggle('on',i===v.t)});const k=$('fi-k'),[x,y]=B[s.b].xy[v.k];if(k)k.style.transform=`translate(${x}px,${ky(y)}px)`};
+const strip=(c,v)=>`<ul class="fi-sc">${range(c.s.np,i=>`<li class="${i===v.t?'on':''} ${i===c.me&&c.g.mode!=='local'?'me':''}" style="--k:${FC[i%8]}">${ava(i)}<span><b>${esc(nm(c,i))}</b><em><u>${crownI}${v.w[i]}</u> <u>${coinI}${v.c[i]}</u></em>${v.it[i].length?`<i>${v.it[i].map(itI).join('')}</i>`:''}</span></li>`).join('')}</ul>`;
 const legend=s=>`<details class="fi-leg"><summary>Qué hace cada casilla</summary><ul>${Object.entries(TN).map(([k,[n,d]])=>`<li><svg viewBox="-4 -4 8 8" aria-hidden="true"><circle r="3.700" fill="${TC[k]}"/><g class="ic">${TI[k]}</g></svg><span><b>${n}:</b> ${k==='e'?`${B[s.b].ev}. ${B[s.b].evd}`:d+(last(s)&&'ar'.includes(k)?', el doble en la recta final':'')}.</span></li>`).join('')}</ul></details>`;
-const table=(c,v,go)=>`<div class="fi" id="fi-tab"><p class="fi-rd"><b>Ronda ${v.rd} de ${c.s.ro}</b><span>${last({rd:v.rd,ro:c.s.ro})?'Recta final: casillas al doble':B[c.s.b].n}</span></p><div id="fi-st">${strip(c,v)}</div><div class="fi-b">${board(c.s,v,go)}<div id="fi-fx" aria-live="polite"></div></div>${legend(c.s)}</div>`;
+const table=(c,v,go)=>`<div class="fi" id="fi-tab"><p class="fi-rd"><b>Ronda ${v.rd} de ${c.s.ro}</b><span>${last({rd:v.rd,ro:c.s.ro})?'Recta final: casillas al doble':B[c.s.b].n}</span></p><div id="fi-st">${strip(c,v)}</div><div class="fi-b ${d3()?'d3':''}">${d3()?'<div id="fi-3d" role="img" aria-label="Tablero en 3D"></div><button id="fi-map" aria-pressed="false">Ver mapa</button>':board(c.s,v,go)}<div id="fi-ban"></div><div id="fi-fx" aria-live="polite"></div></div>${legend(c.s)}</div>`;
+
+// Pone la página y, si se puede, monta el escenario 3D dentro
+const show=(E,c,v,go=[],pick)=>{E.innerHTML=table(c,v,go);if(!d3())return;F.board($('fi-3d'),c.s,v,X3,go,pick);const m=$('fi-map');m.onclick=()=>{const on=F.map();m.textContent=on?'Volver':'Ver mapa';m.setAttribute('aria-pressed',!!on)}};
 
 /* Sucesos: cada pantalla enseña los que aún no ha visto. */
 const NOTE={pobre:A=>`${A} pasa por la corona sin las ${COST} monedas que cuesta.`,cepo:A=>`¡${A} cae en un cepo!`,suerte1:A=>`¡Suerte! ${A} encuentra 10 monedas.`,suerte2:A=>`¡Suerte! Dos objetos para ${A}.`,suerte3:A=>`¡Suerte! Todos dan 3 monedas a ${A}.`,suerte4:A=>`¡Premio gordo para ${A}: 20 monedas!`,
   mapache1:A=>`El mapache le quita 10 monedas a ${A}.`,mapache2:A=>`El mapache se lleva un objeto de ${A}.`,mapache3:A=>`El mapache reparte: la mitad de las monedas de ${A}, para quien va peor.`,mapache4:()=>'¡El mapache pasa la gorra! Todos pierden 5 monedas.',duelo:A=>`¡Duelo! ${A} elige rival.`,final:()=>'¡Recta final! Las casillas azules y rojas valen el doble.'};
 async function anim(g,c){
-  const s=c.s,v=g.fv;if(!v||v.id!==s.id||s.en-v.en>s.ev.length||s.en<v.en){g.fv=vis(s);return}
+  const s=c.s,v=g.fv;if(F&&!d3()&&!F.failed()){if(!$('jg-board').firstChild)$('jg-board').innerHTML='<p class="fm-q">Montando la fiesta…</p>';await F.load();if(!$('jg-board'))return}
+  if(!v||v.id!==s.id||s.en-v.en>s.ev.length||s.en<v.en){
+    g.fv=vis(s);if(!v&&s.en||!d3()||s.ph!=='turno'||s.rd>1||calm.matches)return;
+    // Partida nueva: paseo por el tablero antes de empezar
+    $('jg-who').textContent=B[s.b].n;$('jg-hint').textContent='';$('jg-panel').innerHTML='';show($('jg-board'),c,g.fv);$('fi-ban').innerHTML=`<b>${B[s.b].n}</b>`;$('fi-ban').className='on big';await F.intro(s.b);return}
   const L=s.ev.slice(s.ev.length-(s.en-v.en));if(!L.length||s.en===v.en){if(s.en===v.en&&s.ph==='mini')return;g.fv=vis(s);return}
-  let skip=0,wake=null;const E=$('jg-board'),P=$('jg-panel');v.t=L.find(x=>'dumco'.includes(x[0]))?.[1]??v.t;E.innerHTML=table(c,v);
+  let skip=0,wake=null;const E=$('jg-board'),P=$('jg-panel');v.t=L.find(x=>'dumco'.includes(x[0]))?.[1]??v.t;show(E,c,v);
   P.innerHTML='<button class="mj-btn alt" id="fi-skip" style="width:100%">Saltar animación</button>';$('fi-skip').onclick=()=>{skip=1;wake?.()};
   const wait=ms=>skip?null:new Promise(r=>{const t=setTimeout(r,calm.matches?ms*.7:ms);wake=()=>{clearTimeout(t);r()}});
   const fx=$('fi-fx'),toast=async(t,ms,cls='')=>{if(skip)return;fx.innerHTML=`<p class="${cls}">${t}</p>`;await wait(ms);fx.innerHTML=''};
-  const sc0=()=>{const e=$('fi-st');if(e)e.innerHTML=strip(c,v)},turn=i=>{if(v.t===i&&$('jg-who').dataset.f)return;v.t=i;$('jg-who').dataset.f=1;$('jg-who').textContent=i===c.me&&(g.mode!=='local'||s.h===1)?'Tu turno':`Turno de ${nm(c,i)}`;$('jg-hint').textContent='';sc0();place(s,v)};
-  const pop=(i,d)=>{const m=document.querySelector(`.fi-t[data-t="${i}"]`);if(!m||skip)return;const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('class','fi-pop '+(d>0?'up':'dn'));e.setAttribute('y','-6');e.textContent=(d>0?'+':'−')+Math.abs(d);m.append(e);setTimeout(()=>e.remove(),1100)};
+  const sc0=()=>{const e=$('fi-st');if(e)e.innerHTML=strip(c,v)},turn=i=>{if(v.t===i&&$('jg-who').dataset.f)return;v.t=i;$('jg-who').dataset.f=1;$('jg-who').textContent=i===c.me&&(g.mode!=='local'||s.h===1)?'Tu turno':`Turno de ${nm(c,i)}`;$('jg-hint').textContent='';sc0();place(s,v);if(d3()){F.focus(i);const e=$('fi-ban');if(e&&!skip){e.innerHTML=`<b>${i===c.me&&(g.mode!=='local'||s.h===1)?'¡Tu turno!':esc(nm(c,i))}</b>`;e.className='';void e.offsetWidth;e.className='on'}}};
+  const pop=(i,d)=>{if(d3()){if(!skip)F.coins(i,d);return}const m=document.querySelector(`.fi-t[data-t="${i}"]`);if(!m||skip)return;const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('class','fi-pop '+(d>0?'up':'dn'));e.setAttribute('y','-6');e.textContent=(d>0?'+':'−')+Math.abs(d);m.append(e);setTimeout(()=>e.remove(),1100)};
   for(let q=0;q<L.length;q++){
     const [k,i,a,b]=L[q];if(!$('fi-tab'))break;const A=typeof i==='number'?esc(nm(c,i)):'',quick=i>=s.h?.75:1;
     if('dub'.includes(k))turn(i);
-    if(k==='d'){const n=L[q].slice(2);if(!skip){fx.innerHTML=`<div class="fi-d">${n.map(()=>'<i></i>').join('')}</div>`;const D=[...fx.querySelectorAll('i')];for(let z=0;z<8&&!skip;z++){D.forEach(e=>e.textContent=1+rnd(10));await wait(70*quick)}D.forEach((e,j)=>{e.textContent=n[j];e.className='ok'});await wait(800*quick);fx.innerHTML=''}}
-    else if(k==='m'){v.p[i]=a;place(s,v);await wait(215*quick)}
-    else if(k==='f'){v.p[i]=a;place(s,v);if(L[q+1]?.[0]!=='f')await wait(700)}
+    if(k==='d'){const n=L[q].slice(2);if(!skip&&d3())await Promise.race([F.dice(i,n,quick,()=>skip),new Promise(r=>{wake=r})]);else if(!skip){fx.innerHTML=`<div class="fi-d">${n.map(()=>'<i></i>').join('')}</div>`;const D=[...fx.querySelectorAll('i')];for(let z=0;z<8&&!skip;z++){D.forEach(e=>e.textContent=1+rnd(10));await wait(70*quick)}D.forEach((e,j)=>{e.textContent=n[j];e.className='ok'});await wait(800*quick);fx.innerHTML=''}}
+    else if(k==='m'){v.p[i]=a;place(s,v);if(d3())await F.move(s,v,i,250*quick,3.2,skip);else await wait(215*quick)}
+    else if(k==='f'){v.p[i]=a;place(s,v);if(d3()){const m=F.move(s,v,i,1000,30,skip);if(L[q+1]?.[0]!=='f')await m}else if(L[q+1]?.[0]!=='f')await wait(700)}
     else if(k==='c'){v.c[i]+=a;pop(i,a);sc0();if(b==='lleno')await toast(`${A} no puede llevar más objetos: 5 monedas a cambio.`,1200);else if(L[q+1]?.[0]!=='c')await wait(750*quick)}
-    else if(k==='k'){v.k=i;place(s,v);await toast('La corona cambia de sitio.',1100)}
-    else if(k==='w'){v.w[i]++;v.c[i]-=COST;sc0();await toast(`${crownI}¡Corona para ${A}!`,1900,'big')}
+    else if(k==='k'){v.k=i;place(s,v);if(d3())await F.crownTo(i,skip);await toast('La corona cambia de sitio.',1100)}
+    else if(k==='w'){v.w[i]++;v.c[i]-=COST;sc0();if(d3()&&!skip)F.getCrown(i);await toast(`${crownI}¡Corona para ${A}!`,2300,'big')}
     else if(k==='o'||k==='b'){if(k==='b')v.c[i]-=IT[a].p;v.it[i].push(a);sc0();await toast(`${itI(a)} ${A} ${k==='b'?'compra':'consigue'}: ${IT[a].n}.`,1150*quick)}
-    else if(k==='u'){v.it[i].splice(v.it[i].indexOf(a),1);if(IT[a].k==='cepo')v.tr.push([v.p[i],i]);sc0();await toast(`${itI(a)} ${A} usa ${IT[a].n.toLowerCase()}${b>=0?` con ${esc(nm(c,b))}`:''}.`,1300)}
+    else if(k==='u'){v.it[i].splice(v.it[i].indexOf(a),1);if(IT[a].k==='cepo')v.tr.push([v.p[i],i]);sc0();if(d3()&&!skip)F.trick(i,IT[a].k);await toast(`${itI(a)} ${A} usa ${IT[a].n.toLowerCase()}${b>=0?` con ${esc(nm(c,b))}`:''}.`,1300)}
     else if(k==='z')await toast(b>=0?`Duelo entre ${A} y ${esc(nm(c,a))}: gana ${esc(nm(c,b))} y se lleva ${pl(L[q][4],'moneda','monedas')}.`:`Duelo entre ${A} y ${esc(nm(c,a))}: empate.`,1900);
-    else if(k==='n')await toast(a==='evento'?`<b>${B[s.b].ev}.</b> ${B[s.b].evd}`:NOTE[a](A),a==='final'?1900:1600*quick);
+    else if(k==='n'){if(d3()&&!skip){F.focus(i);if(/^mapache/.test(a))await F.raccoon(i);else if(/^suerte/.test(a))F.cheer(i,'cheer');else if(a==='cepo')F.shake(400)}const fx3=a==='evento'&&d3()&&!skip?F.event(s.b):null;await toast(a==='evento'?`<b>${B[s.b].ev}.</b> ${B[s.b].evd}`:NOTE[a](A),a==='final'?1900:1600*quick);await fx3}
   }
   if($('jg-who'))delete $('jg-who').dataset.f;g.fv=vis(s);
 }
@@ -287,9 +299,9 @@ function mini(E,c){
     if(old?.dataset.key===key){const w=$('fi-wt');if(w)w.textContent=g.mode==='local'||s.h<2?'':waitTxt(c,{...m,r:m.r.map((v,i)=>i===c.me?0:v)});return}
     const solo=m.k==='uno'&&m.tm[c.me]===1,ui=c.ui,intro=note=>{
       if(!$('fi-mini')?.isConnected)return;
-      $('fi-mini').innerHTML=`<p class="fi-kd">${KIND[m.k]}${m.k==='duelo'?` · ${m.sk?`${pl(m.sk,'moneda','monedas')} en juego`:'sin monedas en juego'}`:''}</p><h3>${D.n}</h3>${sides(c,m)}<p>${D.d}</p>${ROLE[D.id]?`<p><b>${ROLE[D.id][+solo]}</b></p>`:''}${note?`<p class="fi-pr">${note}</p>`:''}
+      $('fi-mini').innerHTML=`${d3()?'<div class="fi-ln" id="fi-ln"></div>':''}<p class="fi-kd">${KIND[m.k]}${m.k==='duelo'?` · ${m.sk?`${pl(m.sk,'moneda','monedas')} en juego`:'sin monedas en juego'}`:''}</p><h3>${D.n}</h3>${sides(c,m)}<p>${D.d}</p>${ROLE[D.id]?`<p><b>${ROLE[D.id][+solo]}</b></p>`:''}${note?`<p class="fi-pr">${note}</p>`:''}
         <button class="mj-btn big2" id="fi-go">${g.mode==='local'&&s.h>1?`Soy ${esc(nm(c,c.me))}: ¡empezar!`:'¡Empezar!'}</button>${D.choice?'':'<button class="mj-btn alt" id="fi-try">Probar antes, sin que cuente</button>'}<p class="fi-wt" id="fi-wt"></p>`;
-      $('fi-go').onclick=()=>run(0);if($('fi-try'))$('fi-try').onclick=()=>run(1);mini(E,g.fc)};
+      if(d3())F.lineup($('fi-ln'),m.pl.map(i=>({i,mood:i===c.me?'cheer':'idle',h:m.k==='uno'&&m.tm[i]?1.1:.01,t:'#ffd23f'})),{bg:['#3a2a6b','#1f5f8c','#7a3148','#1f6a4a'][m.g%4],floor:['#e0457b','#ee7623','#2a78c9','#8a4fbf'][m.g%4]});$('fi-go').onclick=()=>run(0);if($('fi-try'))$('fi-try').onclick=()=>run(1);mini(E,g.fc)};
     const run=async test=>{
       const M=$('fi-mini');M.innerHTML=`<p class="fi-kd">${D.n}${test?' · prueba':''}</p><div class="fm fm-${D.id}"></div><p class="fi-wt" id="fi-wt"></p>`;const F=M.querySelector('.fm');M.scrollIntoView({block:'start',behavior:'instant'});
       if(!D.choice)for(const t of ['3','2','1']){F.innerHTML=`<div class="fi-321">${t}</div>`;await new Promise(r=>setTimeout(r,600));if(!F.isConnected)return}
@@ -307,14 +319,17 @@ function mini(E,c){
 function result(E,c){
   const s=c.s,m=s.m,D=window.FIESTA_M[m.g],W=m.w,ord=m.pl.slice().sort((a,b)=>W.includes(b)-W.includes(a)||m.pz[b]-m.pz[a]||(D.choice?0:DIR(m.g,m.r[b],m.r[a])));
   const t=m.k==='equipos'?W.length?`Gana el equipo ${m.tm[W[0]]?'naranja':'azul'}`:'Empate':!W.length?'Nadie gana':m.k==='uno'?W.length===1&&m.tm[W[0]]?`${esc(nm(c,W[0]))} puede con todos`:'Ganan los que iban juntos':`¡Gana${W.length>1?'n':''} ${and(W.map(i=>esc(nm(c,i))))}!`;
-  E.innerHTML=`<div class="fi-mini"><p class="fi-kd">${D.n} · ${KIND[m.k]}</p><h3>${t}</h3>${m.k==='equipos'?`<p>Media del equipo azul: ${D.f(Math.round(m.av[0]),m)}. Media del naranja: ${D.f(Math.round(m.av[1]),m)}.</p>`:D.id==='penaltis'?`<p>El portero para ${m.av[0]} de ${m.av[1]}.</p>`:''}
+  const first=!E.querySelector('#fi-res');if(!first&&d3())return;
+  E.innerHTML=`<div class="fi-mini" id="fi-res">${d3()?'<div class="fi-ln" id="fi-ln"></div>':''}<p class="fi-kd">${D.n} · ${KIND[m.k]}</p><h3>${t}</h3>${m.k==='equipos'?`<p>Media del equipo azul: ${D.f(Math.round(m.av[0]),m)}. Media del naranja: ${D.f(Math.round(m.av[1]),m)}.</p>`:D.id==='penaltis'?`<p>El portero para ${m.av[0]} de ${m.av[1]}.</p>`:''}
     <ul class="fi-ls">${ord.map(i=>`<li class="${W.includes(i)?'win':''} ${m.k==='equipos'?'t'+m.tm[i]:''}">${ava(i)}<b>${esc(nm(c,i))}<small>${D.f(m.r[i],m)}</small></b><span class="${m.pz[i]<0?'neg':''}">${m.pz[i]?`${m.pz[i]>0?'+':'−'}${Math.abs(m.pz[i])} ${coinI}`:'0'}</span></li>`).join('')}</ul></div>`;
+  if(d3())F.lineup($('fi-ln'),m.pl.map(i=>({i,mood:W.includes(i)?'cheer':'sad',h:W.includes(i)?1.3:.01,t:'#ffd23f'})),{party:W.length,bg:'#1f3f7a',floor:'#e0457b'});
 }
 const BO={minis:['Rey de los minijuegos',n=>pl(n,'minijuego ganado','minijuegos ganados')],pasos:['Trotamundos',n=>pl(n,'casilla recorrida','casillas recorridas')],rojas:['Mala pata',n=>pl(n,'casilla roja','casillas rojas')],objetos:['Manitas',n=>pl(n,'objeto usado','objetos usados')],rico:['Hucha de oro',n=>pl(n,'moneda ganada','monedas ganadas')]};
 const eq=(s,a,b)=>s.w[a]===s.w[b]&&s.c[a]===s.c[b];
-function final(E,c){const s=c.s,r=R.fiRank(s);
-  E.innerHTML=`<div class="fi-mini"><h3>Coronas de regalo</h3>${s.bo.map(([k,n,...w])=>`<p class="fi-bo">${crownI}<span><b>${BO[k][0]}:</b> ${and(w.map(i=>esc(nm(c,i))))}<small>${BO[k][1](n)}</small></span></p>`).join('')||'<p>Esta vez no hay.</p>'}
-    <h3 style="margin-top:22px">Clasificación</h3><ol class="fi-ls">${r.map(i=>`<li class="${eq(s,i,r[0])?'win':''}"><em>${r.findIndex(j=>eq(s,i,j))+1}</em>${ava(i)}<b>${esc(nm(c,i))}<small>${pl(s.wm[i],'minijuego ganado','minijuegos ganados')}</small></b><span>${crownI}${s.w[i]} ${coinI}${s.c[i]}</span></li>`).join('')}</ol></div>`}
+function final(E,c){const s=c.s,r=R.fiRank(s);if(d3()&&E.querySelector('#fi-fin'))return;
+  E.innerHTML=`<div class="fi-mini" id="fi-fin">${d3()?'<div class="fi-ln tall" id="fi-ln"></div>':''}<h3>Coronas de regalo</h3>${s.bo.map(([k,n,...w])=>`<p class="fi-bo">${crownI}<span><b>${BO[k][0]}:</b> ${and(w.map(i=>esc(nm(c,i))))}<small>${BO[k][1](n)}</small></span></p>`).join('')||'<p>Esta vez no hay.</p>'}
+    <h3 style="margin-top:22px">Clasificación</h3><ol class="fi-ls">${r.map(i=>`<li class="${eq(s,i,r[0])?'win':''}"><em>${r.findIndex(j=>eq(s,i,j))+1}</em>${ava(i)}<b>${esc(nm(c,i))}<small>${pl(s.wm[i],'minijuego ganado','minijuegos ganados')}</small></b><span>${crownI}${s.w[i]} ${coinI}${s.c[i]}</span></li>`).join('')}</ol></div>`;
+  if(d3()){const pos=i=>r.findIndex(j=>eq(s,i,j)),o=r.slice(0,Math.min(8,r.length)),l=[];o.forEach((i,k)=>k%2?l.unshift(i):l.push(i));F.lineup($('fi-ln'),l.map(i=>({i,mood:pos(i)<1?'cheer':pos(i)<3?'idle':'sad',h:[2.6,1.7,1,.01][Math.min(3,pos(i))],t:['#ffd23f','#d5dbe2','#d08a4e','#fff'][Math.min(3,pos(i))]})),{party:1,top:1.6,bg:'#5a1f4a',floor:'#1f8a7a'})}}
 
 const row=(ic,t,d,x)=>`<button class="fi-op" ${x}>${ic}<span><b>${t}</b><small>${d}</small></span></button>`;
 function panel(c){
@@ -332,7 +347,7 @@ function panel(c){
   else if(s.ph==='tienda'){P.innerHTML=`<div class="fi-ops">${s.sh.map(o=>row(itI(o),`${IT[o].n} · ${pl(IT[o].p,'moneda','monedas')}`,IT[o].d,`data-o="${o}" ${IT[o].p>s.c[me]?'disabled':''}`)).join('')}<button class="mj-btn alt" id="fi-no">No comprar nada</button></div>`;on('[data-o]',e=>c.send({t:'compra',o:+e.dataset.o}));on('#fi-no',()=>c.send({t:'no'}))}
   else if(s.ph==='duelo'){P.innerHTML=rv();on('[data-r]',e=>c.send({t:'reta',r:+e.dataset.r}))}
 }
-const U={fiesta:{n:'El Fiestón',grupo:1,time:'20 a 45 min',d:'Tablero, coronas, objetos y diecinueve minijuegos rápidos. También a solas contra la máquina.',col:(s,i)=>FC[i%8],
+const U={fiesta:{n:'El Fiestón',grupo:1,time:'20 a 45 min',d:'Una fiesta en 3D: tableros largos, coronas, objetos y treinta y un minijuegos. También a solas contra la máquina.',col:(s,i)=>FC[i%8],
   rules:[`Lanza el dado y recorre el tablero. Gana quien acabe con más <b>coronas</b>; si hay empate, quien tenga más <b>monedas</b>.`,`Al pasar por la casilla de la corona puedes comprarla por <b>${COST} monedas</b>. Después aparece en otro sitio.`,'Cuando todos han tirado llega un <b>minijuego</b>: todos contra todos, por equipos o uno contra todos. Cada persona juega en su móvil y los premios son monedas.','Las casillas dan o quitan monedas, regalan objetos, abren la tienda, provocan duelos o despiertan al mapache. Debajo del tablero tienes la lista.','Puedes llevar hasta tres <b>objetos</b> y usar uno por turno, antes de tirar.','En las dos últimas rondas, las casillas azules y rojas valen el doble. Al final se regalan dos coronas: a quien más minijuegos ha ganado y otra por sorpresa.'],
   who:(s,c)=>{if(c.end){const r=R.fiRank(s),w=r.filter(i=>eq(s,i,r[0]));return `¡Gana${w.length>1?'n':''} ${and(w.map(i=>nm(c,i)))}!`}
     const T=nm(c,s.t),mine=(c.g.mode!=='local'||s.h===1)&&c.me===s.t;return s.ph==='mini'?'¡Minijuego!':s.ph==='res'?'Resultado':mine?'Te toca':`Turno de ${T}`},
@@ -341,8 +356,8 @@ const U={fiesta:{n:'El Fiestón',grupo:1,time:'20 a 45 min',d:'Tablero, coronas,
   paint(E,c){
     const {s,me}=c;if(c.end)return final(E,c);if(s.ph==='mini')return mini(E,c);
     if(s.ph==='res'){result(E,c);if(c.can){const t=c.ui.t0??=Date.now(),l=Math.max(0,1800-(Date.now()-t));c.panel.innerHTML=`<button class="mj-btn big2" id="fi-nx" ${l?'disabled':''}>${s.m.k==='duelo'?'Seguir':s.rd>=s.ro?'Ver el final':`Empezar la ronda ${s.rd+1}`}</button>`;const b=$('fi-nx');b.onclick=()=>c.send({t:'sig'});if(l)setTimeout(()=>b.disabled=false,l)}return}
-    const go=c.can&&s.ph==='ruta'?B[s.b].nx[s.p[me]]:[];const op=E.querySelector('.fi-leg')?.open;E.innerHTML=table(c,vis(s),go);if(op)E.querySelector('.fi-leg').open=true;
-    go.forEach((n,j)=>{const q=E.querySelector(`[data-n="${n}"]`);q.querySelector('.ic').outerHTML=`<text class="fi-abt" y="2">${j?'B':'A'}</text>`;q.onclick=()=>c.send({t:'ruta',i:n})});
+    const go=c.can&&s.ph==='ruta'?B[s.b].nx[s.p[me]]:[];const op=E.querySelector('.fi-leg')?.open;show(E,c,vis(s),go,n=>c.send({t:'ruta',i:n}));if(op)E.querySelector('.fi-leg').open=true;
+    if(!d3())go.forEach((n,j)=>{const q=E.querySelector(`[data-n="${n}"]`);q.querySelector('.ic').outerHTML=`<text class="fi-abt" y="2">${j?'B':'A'}</text>`;q.onclick=()=>c.send({t:'ruta',i:n})});
     if(c.can)panel(c);
   }}};
 return {U,TH:{fiesta:th('#8cc97a',`<svg width="160" height="100" viewBox="0 18 100 62" preserveAspectRatio="xMidYMid slice">${SCN[0]}<g class="fi-way"><path d="M8 72L30 66 52 70 74 62 94 66"/></g>${[[8,72,'a'],[30,66,'s'],[52,70,'e'],[74,62,'a'],[94,66,'r']].map(([x,y,k])=>`<g transform="translate(${x} ${y})" class="fi-sq"><circle r="5" fill="${TC[k]}"/><g class="ic">${TI[k]}</g></g>`).join('')}<svg x="21" y="48" width="17" height="17" viewBox="0 0 40 40">${FA[0]}</svg><svg x="66" y="44" width="17" height="17" viewBox="0 0 40 40">${FA[2]}</svg><g transform="translate(52 58) scale(1.500)">${CROWN}</g></svg>`)},
