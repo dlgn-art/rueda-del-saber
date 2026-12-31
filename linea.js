@@ -1,5 +1,6 @@
 // La línea del arte: cada jugador ordena obras de arte por fecha en su propia línea temporal.
-// Primero las obras y las reglas, y después la pantalla.
+// Primero las obras, después las reglas y al final la pantalla. Las reglas y la pantalla sirven también para
+// La línea de la historia (linea-historia.js): cada juego pasa su lista de fichas y sus textos.
 {
 const R=window.JUEGOS_R,{G,range,mix,rnd}=R,int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 /* Obras: imagen, nombre, autor, primer año, último año, aproximada (1) y, si hace falta, la fecha escrita.
@@ -53,16 +54,19 @@ const O=[
 ['art-mondrian','Composición II en rojo, azul y amarillo','Piet Mondrian',1930,1930,0],
 ['art-american-gothic','American Gothic','Grant Wood',1930,1930,0],
 ];
+/* Reglas comunes. O es la lista de fichas; c.id, el identificador del juego; c.go, la opción de meta;
+   c.temas, una opción más para jugar solo con parte de la lista (la ficha lleva su tema en la octava posición);
+   c.antes, que las opciones salgan por encima del botón de jugar a solas; c.todo, el motivo de fin al agotar la lista. */
+const reglas=(O,c)=>{
 const yr=n=>n<0?String(-n).replace(/(\d+)(\d{3})$/,(m,a,b)=>+(a+b)>9999?a+' '+b:m):String(n);
 const when=x=>{const [,,,a,b,h,t]=O[x];return t||(h?'Hacia ':'')+(a===b?yr(a):b<0?`${yr(-Math.max(-a,-b))}-${yr(-Math.min(-a,-b))}`:`${yr(a)}-${yr(b)}`)+(b<0?'\u00a0a.\u00a0C.':b<1000?'\u00a0d.\u00a0C.':'')};
 /* Un sitio vale si ninguna obra de la izquierda es claramente posterior ni ninguna de la derecha claramente anterior.
    Si dos fechas se solapan (1503-1519 y 1509-1511), se acepta cualquiera de los dos órdenes. */
 const fits=(l,x,p)=>l.every((y,k)=>k<p?O[y][3]<=O[x][4]:O[y][4]>=O[x][3]);
 const spot=(l,x)=>range(l.length+1,p=>p).find(p=>fits(l,x,p));
-const FAIL=3;
 const deal=s=>{if(!s.q.length&&s.np>1){s.q=mix(s.d);s.d=[]}if(!s.q.length){s.fin=1;return}s.c=s.q.pop();s.ph='col'};
-G.linea={min:1,max:5,opts:[{k:'go',l:'Entre varios, gana quien reúna',o:[[5,'5 obras'],[7,'7 obras'],[9,'9 obras']],d:7}],
-  init(np,cfg){const q=mix(range(O.length,i=>i)),s={np,go:cfg.go,t:0,ph:'col',l:range(np,()=>[q.pop()]),q,d:[],f:range(np,()=>0),c:-1,u:[],fin:0};deal(s);return s},
+G[c.id]={min:1,max:5,antes:c.antes,opts:[...(c.temas?[c.temas]:[]),c.go],
+  init(np,cfg){const q=mix(range(O.length,i=>i).filter(i=>!c.temas||cfg.tm==='todo'||O[i][7]===cfg.tm)),s={np,go:cfg.go,t:0,ph:'col',l:range(np,()=>[q.pop()]),q,d:[],f:range(np,()=>0),c:-1,u:[],fin:0};deal(s);if(c.temas)s.tm=cfg.tm;return s},
   can:(s,i)=>s.t===i&&!s.fin,
   act(s,i,a){
     if(s.ph==='ver'){
@@ -76,31 +80,35 @@ G.linea={min:1,max:5,opts:[{k:'go',l:'Entre varios, gana quien reúna',o:[[5,'5 
     if(ok)l.splice(p,0,s.c);else{s.f[i]++;s.d.push(s.c)}
     s.u=[s.c,ok?1:0,p];s.ph='ver';return 1},
   auto:s=>s.ph==='ver'?{t:'sig'}:{t:'pon',p:rnd(s.l[s.t].length+1)},
-  over(s){if(!s.fin)return null;if(s.np===1)return {w:[],r:s.f[0]>=FAIL?'lin3':'lintodo'};
+  over(s){if(!s.fin)return null;if(s.np===1)return {w:[],r:s.f[0]>=FAIL?'lin3':c.todo};
     const m=Math.max(...s.l.map(l=>l.length));return {w:range(s.np,i=>i).filter(i=>s.l[i].length===m),r:'linea1'}}};
-Object.assign(R,{linO:O,linFits:fits,linSpot:spot,linWhen:when});
+return {O,fits,spot,when}};
+const FAIL=3,arte=reglas(O,{id:'linea',todo:'lintodo',go:{k:'go',l:'Entre varios, gana quien reúna',o:[[5,'5 obras'],[7,'7 obras'],[9,'9 obras']],d:7}});
+Object.assign(R,{linO:O,linFits:arte.fits,linSpot:arte.spot,linWhen:arte.when,linReglas:reglas});
 
 /* ---------- Pantalla ---------- */
-window.LINEA=({R,esc,range,PCOL,pl,acts})=>{
-const {illHtml,credList,capHtml,store}=window.RUEDA;
-const pic=x=>illHtml(O[x][0]),au=x=>esc(O[x][2]);
-const card=(x,c='')=>`<li class="lc ${c}">${pic(x)}<time>${when(x)}</time><b>${esc(O[x][1])}</b></li>`;
+/* T son los textos del juego: n y ns, cómo se llama una ficha y varias; donde, bien y sig, frases sueltas; best, la clave
+   del récord o una función que la da. Opcionales: clase, etiqueta, dato y foto, que dan el color, el tema, la explicación y la imagen de cada ficha. */
+const pantalla=({O,when},T,{esc,range,PCOL,pl,acts})=>{
+const {illHtml,credList,capHtml,store}=window.RUEDA,num=k=>pl(k,T.n,T.ns),cls=x=>T.clase?' '+T.clase(x):'';
+const pic=T.foto||(x=>illHtml(O[x][0])),au=x=>esc(O[x][2]);
+const card=(x,c='')=>`<li class="lc${cls(x)} ${c}">${pic(x)}<time>${when(x)}</time><b>${esc(O[x][1])}</b></li>`;
 const line=(l,o={})=>`<ol class="lnl" ${o.id?`id="${o.id}"`:''}>${range(l.length+1,p=>`${o.on?`<li class="ls"><button data-p="${p}" aria-pressed="${o.sel===p}" aria-label="${place(l,p)}"><i>＋</i>${p?p===l.length?'Después':'Aquí':'Antes'}</button></li>`:''}${p<l.length?card(l[p],o.nw===p?'nw':''):''}`).join('')}</ol>`;
-const place=(l,p)=>p?p===l.length?`Después de «${esc(O[l[p-1]][1])}»`:`Entre «${esc(O[l[p-1]][1])}» y «${esc(O[l[p]][1])}»`:`Antes de «${esc(O[l[0]][1])}»`;
-const U={linea:{n:'La línea del arte',time:'10 min',d:'Coloca cada obra de arte antes o después de las que ya tienes y haz crecer tu línea temporal.',col:(s,i)=>PCOL[i],
-  rules:['Cada jugador empieza con una obra ya colocada y su fecha a la vista.','En tu turno sale otra obra sin fecha. Decide si es de <b>antes</b> o de <b>después</b>. Cuando tengas varias, elige entre cuáles va.','Si aciertas, la obra se une a tu línea. Si fallas, la pierdes.','<b>A solas</b>, juegas hasta el tercer fallo e intentas batir tu récord. <b>Entre varios</b>, gana quien antes reúna las obras acordadas; la ronda se termina para que todos jueguen los mismos turnos.','Algunas fechas son aproximadas. Si las de dos obras se solapan, vale cualquier orden entre ellas.'],
-  who:(s,c)=>c.end?s.np===1?`Tu línea: ${pl(s.l[0].length,'obra','obras')}`:'':s.ph==='ver'?s.u[1]?s.np===1?'¡Acierto!':`¡${c.n(s.t)} acierta!`:s.np===1?'No iba ahí':`${c.n(s.t)} falla`:s.np===1?'¿Dónde va esta obra?':'',
-  stat:(s,i)=>`${pl(s.l[i].length,'obra','obras')} · ${s.np===1?`${s.f[0]} de ${FAIL} fallos`:pl(s.f[i],'fallo','fallos')}`,
+const qt=x=>`«${esc(O[x][1].replace(/^«([^«»]*)»$/,'$1').replace(/«/g,'“').replace(/»/g,'”'))}»`; // sin comillas dobladas
+const place=(l,p)=>p?p===l.length?`Después de ${qt(l[p-1])}`:`Entre ${qt(l[p-1])} y ${qt(l[p])}`:`Antes de ${qt(l[0])}`;
+return {time:'10 min',col:(s,i)=>PCOL[i],
+  who:(s,c)=>c.end?s.np===1?`Tu línea: ${num(s.l[0].length)}`:'':s.ph==='ver'?s.u[1]?s.np===1?'¡Acierto!':`¡${c.n(s.t)} acierta!`:s.np===1?'No iba ahí':`${c.n(s.t)} falla`:s.np===1?T.donde:'',
+  stat:(s,i)=>`${num(s.l[i].length)} · ${s.np===1?`${s.f[0]} de ${FAIL} fallos`:pl(s.f[i],'fallo','fallos')}`,
   note:()=>'',
   hint:c=>c.s.ph==='ver'?'':c.s.l[c.me].length===1?'¿Es de antes o de después?':'Elige el hueco en tu línea.',
   paint(E,c){
     const {s,me,ui}=c,solo=s.np===1,t=s.t,old=E.querySelector('#lin-a'),x0=old&&old.dataset.t==t?old.scrollLeft:null;
     if(c.end){
-      let rec='';if(solo){const n=s.l[0].length,b=ui.best??(ui.best=store.get('lineaBest',0));if(n>b)store.set('lineaBest',n);rec=`<p class="lrec">${n>b?b?`¡Nuevo récord! El anterior era ${b}.`:'Este es tu primer récord.':`Tu récord: ${pl(b,'obra','obras')}.`}</p>`}
-      E.innerHTML=`<div class="lin">${rec}${s.l.map((l,i)=>`${solo?'':`<h3>${esc(c.n(i))}: ${pl(l.length,'obra','obras')}</h3>`}${line(l)}`).join('')}${credList([...new Set(s.l.flat())].map(x=>[O[x][0],O[x][1]]))}</div>`;return}
+      let rec='';if(solo){const bk=typeof T.best==='function'?T.best(s):T.best,n=s.l[0].length,b=ui.best??(ui.best=store.get(bk,0));if(n>b)store.set(bk,n);rec=`<p class="lrec">${n>b?b?`¡Nuevo récord! El anterior era ${b}.`:'Este es tu primer récord.':`Tu récord: ${num(b)}.`}</p>`}
+      E.innerHTML=`<div class="lin">${rec}${s.l.map((l,i)=>`${solo?'':`<h3>${esc(c.n(i))}: ${num(l.length)}</h3>`}${line(l)}`).join('')}${credList([...new Set(s.l.flat())].map(x=>[O[x][0],O[x][1]]))}</div>`;return}
     const ver=s.ph==='ver',l=s.l[t],on=c.can&&!ver,ok=s.u[1],cur=ver?s.u[0]:s.c;
-    E.innerHTML=`<div class="lin"><div class="lnow ${ver?ok?'ok':'ko':''}">${pic(cur)}<div><h3>${esc(O[cur][1])}</h3><p>${au(cur)}</p>${ver?`<time>${when(cur)}</time><p class="lres">${ok?'Se une a la línea.':`Iba ${place(l,s.u[2]).replace(/^./,m=>m.toLowerCase())}.`}</p>`:'<time>¿Cuándo?</time>'}</div></div>
-      ${ver?`<div class="lcr">${capHtml(O[cur][0])}</div>`:''}
+    E.innerHTML=`<div class="lin"><div class="lnow${cls(cur)} ${ver?ok?'ok':'ko':''}">${pic(cur)}<div>${T.etiqueta?`<span class="ltm">${T.etiqueta(cur)}</span>`:''}<h3>${esc(O[cur][1])}</h3><p>${au(cur)}</p>${ver?`<time>${when(cur)}</time><p class="lres">${ok?T.bien:`Iba ${place(l,s.u[2]).replace(/^./,m=>m.toLowerCase())}.`}</p>`:'<time>¿Cuándo?</time>'}</div></div>
+      ${ver&&T.dato?`<p class="ldt">${esc(T.dato(cur))}</p>`:''}${ver?`<div class="lcr">${capHtml(O[cur][0])}</div>`:''}
       ${solo?'':`<h3>${t===me?'Tu línea':`Línea de ${esc(c.n(t))}`}</h3>`}${line(l,{id:'lin-a',on,sel:ui.p,nw:ver&&ok?s.u[2]:-1})}
       ${me>=0&&me!==t?`<h3>Tu línea</h3>${line(s.l[me])}`:''}</div>`;
     const L=E.querySelector('#lin-a'),nw=L.querySelector('.nw');L.dataset.t=t;
@@ -108,9 +116,14 @@ const U={linea:{n:'La línea del arte',time:'10 min',d:'Coloca cada obra de arte
     if(nw)L.scrollLeft=nw.offsetLeft-(L.clientWidth-nw.offsetWidth)/2;
     L.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ui.p=ui.p===+b.dataset.p?null:+b.dataset.p;c.again();document.querySelector(`#lin-a [data-p="${b.dataset.p}"]`)?.focus({preventScroll:true})});
     if(!c.can)return;
-    if(ver)acts(c,[[solo?s.f[0]>=FAIL||!s.q.length?'Ver mi línea':'Siguiente obra':'Siguiente turno',{t:'sig'}]]);
+    if(ver)acts(c,[[solo?s.f[0]>=FAIL||!s.q.length?'Ver mi línea':T.sig:'Siguiente turno',{t:'sig'}]]);
     else if(ui.p!=null){c.panel.insertAdjacentHTML('beforeend',`<p class="gcs" aria-live="polite">${place(l,ui.p)}</p>`);acts(c,[['Colocar aquí',{t:'pon',p:ui.p}]])}
   }}};
+window.LINEA_V=pantalla;
+window.LINEA=H=>{const {illHtml}=window.RUEDA;
+const U={linea:{...pantalla(arte,{n:'obra',ns:'obras',donde:'¿Dónde va esta obra?',bien:'Se une a la línea.',sig:'Siguiente obra',best:'lineaBest'},H),
+  n:'La línea del arte',d:'Coloca cada obra de arte antes o después de las que ya tienes y haz crecer tu línea temporal.',
+  rules:['Cada jugador empieza con una obra ya colocada y su fecha a la vista.','En tu turno sale otra obra sin fecha. Decide si es de <b>antes</b> o de <b>después</b>. Cuando tengas varias, elige entre cuáles va.','Si aciertas, la obra se une a tu línea. Si fallas, la pierdes.','<b>A solas</b>, juegas hasta el tercer fallo e intentas batir tu récord. <b>Entre varios</b>, gana quien antes reúna las obras acordadas; la ronda se termina para que todos jueguen los mismos turnos.','Algunas fechas son aproximadas. Si las de dos obras se solapan, vale cualquier orden entre ellas.']}};
 return {U,TH:{linea:()=>`<span class="thn">${[['art-meninas','1656'],['art-noche-estrellada','1889'],['art-beso-klimt','1908']].map(([k,y])=>`<i>${illHtml(k)}<b>${y}</b></i>`).join('')}</span>`},
   REASON:{lin3:'Tercer fallo: fin de la partida.',lintodo:'Has colocado todas las obras.',linea1:'La línea más larga.'}};
 };
