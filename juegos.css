@@ -419,3 +419,23 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 .mn-ar{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-122px 0 0 -22px;transform-origin:22px 122px}.mn-ar svg{width:44px;height:44px;display:block}.mn .kt-msg.mid{font-size:46px}.mn .kt-msg{padding:0 8%}.mn .kt-hit{top:auto;bottom:calc(var(--p) + 58px)}.mn .kt-menu p{margin:0;font-weight:600;font-size:15px}
 @media(max-width:380px){.mn-top{width:calc(100% - 158px);padding:6px 9px 9px;font-size:16px}}
 /* fin Manchurrón */
+
+/* ---------- ¿Quién soy? ---------- */
+.g-personaje #jg-board{max-width:680px}
+.pj-f{--k:#ffd23f;background:var(--k);color:#1d211f;border-radius:16px;padding:14px 16px;display:grid;gap:2px;align-content:start;overflow-wrap:anywhere}.c1{--k:#ffb3cf}.c2{--k:#a9dcc0}
+.pj-f small{font-weight:700;font-size:13px}.pj-f b{font:800 clamp(22px,5.500vw,30px)/1.100 Fraunces,Georgia,serif}.pj-f span{font-size:15px;line-height:1.350}.pj-f.no{background:#24434f;color:#fff}
+.pj-l{background:var(--felt);color:#f4efe4;border-radius:18px;padding:26px 22px}.pj-l h3{font-size:30px}.pj-l p{margin:12px 0}#jg-board .pj-l .mj-btn{padding:12px 22px;margin-top:8px;background:#ffd23f;color:#1d211f}
+.pj-tt{font-size:24px;margin:0 0 12px!important}
+.pj-h{list-style:none;margin:10px 0 0;padding:0}.pj-h li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.pj-h span{overflow-wrap:anywhere}.pj-h small{display:block;color:var(--mute)}.pj-h b{flex:none;border-radius:99px;padding:2px 12px;color:#fff;background:#6b5200}.pj-h b.s{background:#1b7a43}.pj-h b.n{background:#b32a2a}
+.pj-a{margin-bottom:22px}.pj-q{font-size:19px;margin:12px 0 0}.pj-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));margin-bottom:14px}.pj-g .pj-f b{font-size:21px}.pj-u{display:grid;grid-template-rows:auto 1fr}.pj-u p{margin:0 0 5px;font-weight:700;display:flex;align-items:center;gap:7px}.pj-u i{width:14px;height:14px;border-radius:50%;flex:none}
+.pj-go{display:grid;gap:10px;margin-bottom:14px}.pj-go p{margin:0;font-weight:700}.pj-si{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pj-si .mj-btn{padding:11px 6px}.pj-go .s,.pj-go .ok{background:#1b7a43}.pj-go .n{background:#b32a2a}.pj-go .d{background:#6b5200}
+#jg-board .pj-go .mj-btn{padding:11px 22px}#jg-board .pj-go .mj-btn.alt{border:2px solid var(--line)}#jg-board .pj-si .mj-btn{padding:11px 6px}#pj-ct{margin-bottom:22px}
+/* En la frente: ocupa toda la pantalla y siempre se lee en apaisado, aunque el giro del móvil esté bloqueado. */
+.pj-o{position:fixed;inset:0;z-index:60;overflow:hidden;background:#1d211f;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pj-in{--k:#f4efe4;--w:100vw;--h:100vh;--h:100dvh;position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%);background:var(--k);color:#1d211f;display:flex;flex-direction:column;padding:12px max(28px,env(safe-area-inset-left)) 16px}
+.pj-in.c0{--k:#ffd23f}.pj-in.c1{--k:#ffb3cf}.pj-in.c2{--k:#a9dcc0}
+@media(orientation:portrait){.pj-in{--w:100vh;--w:100dvh;--h:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+.pj-t{display:flex;justify-content:space-between;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.pj-n{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.pj-n b{font:800 60px/1 Fraunces,Georgia,serif;max-width:100%}.pj-n span{font-size:19px;font-weight:700;margin-top:8px}.pj-n p{font:800 48px/1.100 Fraunces,Georgia,serif;margin:0}
+.pj-b{display:flex;justify-content:center;gap:16px}.pj-b[hidden]{display:none}#jg-board .pj-b button{min-height:56px;padding:8px 28px;border-radius:99px;font-weight:800;font-size:19px;background:transparent;color:#1d211f;border:3px solid #1d211f}#jg-board .pj-b .ok{background:#1d211f;color:#fff}
+/* fin ¿Quién soy? */

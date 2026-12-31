@@ -1,6 +1,6 @@
 # La Rueda del Saber
 
-Trivial en español con multijugador por enlace (tableros, dado y casillas especiales) y treinta y cinco juegos de mesa, de cartas y de grupo, también por enlace.
+Trivial en español con multijugador por enlace (tableros, dado y casillas especiales) y treinta y seis juegos de mesa, de cartas y de grupo, también por enlace.
 
 - `index.html`: el juego y las preguntas.
 - `multi.js`, `multi.css`: tablero, reglas y salas. La página de quien crea la sala lleva la partida.
