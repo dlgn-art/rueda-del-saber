@@ -34,13 +34,13 @@ function read(id,E){const $=s=>E.querySelector(s);
 /* o: m minijuego, D su ficha, me mi puesto, h personas, name(i), ava(i), mode (local, solo o sala), on(i) si sigue conectado,
    cast(mensaje) y loc, lo que recuerda un único móvil: rec (cómo le fue a cada uno) y pend (jugarretas que le esperan). */
 function make(o){
-  const {D,me}=o,m=o.m,id=D.id,T=DUR[id]||25,plays=m.pl.includes(me),foe=j=>j!==me&&(!plays||m.k!=='equipos'||m.tm[j]!==m.tm[me]),riv=m.pl.filter(j=>j!==me),bot=j=>j>=o.h;
+  const {D,me}=o,m=o.m,id=D.id,T=D.T||DUR[id]||25,sm=(r,t)=>D.sim?D.sim(r,t):sim(id,r,t),plays=m.pl.includes(me),foe=j=>j!==me&&(!plays||m.k!=='equipos'||m.tm[j]!==m.tm[me]),riv=m.pl.filter(j=>j!==me),bot=j=>j>=o.h;
   const ks=TR.map((_,i)=>i).filter(i=>!(BAN[id]||[]).includes(i)),L={},hits=[],got=[];riv.forEach(j=>L[j]={v:'',p:null,done:0,n:0,hit:-9,r:0});
   let t0=0,box=null,E=null,strip=null,test=0,done=0,ch=0,tr=null,stopped=0,iv=0,lastCast=0,pos=null,q=[],eff=null,free=0,rec=[],pend=[],next={},ready={},raf=0,last=0;
   const t=()=>t0?(performance.now()-t0)/1000:0,recOf=j=>o.loc?.rec[j];
   const pens=(j)=>{let v=o.m.r[j]||0;for(let i=0;i<L[j].n;i++)v=o.pen(D,v);return v};
   // Cómo va un rival ahora mismo
-  const live=j=>{const l=L[j];if(bot(j)){const [v,e]=sim(id,pens(j),t());return {v,out:e}}
+  const live=j=>{const l=L[j];if(bot(j)){const [v,e]=sm(pens(j),t());return {v,out:e}}
     if(o.mode==='local'){const R=recOf(j);if(!R)return {v:'Aún no juega',out:0};let x=R[0];for(const y of R)if(y.t<=t())x=y;return {v:x?.v||'',out:t()>=(R[R.length-1]?.t||0),p:x?.p}}
     return {v:o.m.r[j]!=null&&!l.done?'Listo':l.v,out:l.done||o.m.r[j]!=null,p:l.p}};
   const can=j=>foe(j)&&(!bot(j)||plays&&!done)&&(o.mode==='local'||bot(j)?1:o.on(j)&&o.m.r[j]==null&&!L[j].done)&&!(bot(j)&&L[j].n>=3)&&!(test&&!bot(j));
@@ -71,7 +71,7 @@ function make(o){
     if(tr==null){ch+=.12/clamp(T*.3,2.6,7);if(ch>=1&&riv.some(can))tr=any(ks)}
     while(pend.length&&pend[0][2]<=n){const [k,f]=pend.shift();take(k,f)}
     // La máquina también molesta. El azar es el mismo en todos los móviles, así que cada uno sabe si le toca a él.
-    for(const j of riv)if(bot(j)){const w=next[j]??={r:seeded(m.sd+j*977+(test?Math.floor(Math.random()*1e6):0)),t:0};if(!w.t)w.t=Math.min(8,T*.35)+w.r()*7;if(n>=w.t){w.t=n+9+w.r()*7;const l=m.pl.filter(i=>i!==j&&(m.k!=='equipos'||m.tm[i]!==m.tm[j])),z=l[Math.floor(w.r()*l.length)],k=ks[Math.floor(w.r()*ks.length)];if(sim(id,pens(j),n)[1]&&!LIFE.includes(id))continue;if(z===me)take(k,j);else if(z!=null)mark(z,k)}}
+    for(const j of riv)if(bot(j)){const w=next[j]??={r:seeded(m.sd+j*977+(test?Math.floor(Math.random()*1e6):0)),t:0};if(!w.t)w.t=Math.min(8,T*.35)+w.r()*7;if(n>=w.t){w.t=n+9+w.r()*7;const l=m.pl.filter(i=>i!==j&&(m.k!=='equipos'||m.tm[i]!==m.tm[j])),z=l[Math.floor(w.r()*l.length)],k=ks[Math.floor(w.r()*ks.length)];if(sm(pens(j),n)[1]&&!LIFE.includes(id))continue;if(z===me)take(k,j);else if(z!=null)mark(z,k)}}
     if(plays&&E?.isConnected&&!done){const v=read(id,E).slice(0,10),p=pos?.()?.map(x=>Math.round(x*100)/100);
       if(o.mode==='local'&&!test&&(!rec.length||n-rec[rec.length-1].t>.24))rec.push({t:n,v,p});
       if(o.mode==='sala'&&!test&&now-lastCast>240){lastCast=now;o.cast({t:'l',s:m.sd,v,...(p?{p}:{})})}}
