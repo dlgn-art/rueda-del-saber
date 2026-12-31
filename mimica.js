@@ -175,9 +175,9 @@ function juega(E,c,J){
     E.innerHTML=`<div class="mi ga">${reloj(s,yo&&!local?s.ac==='m'?'Haz los gestos':'Dibuja':`${nm} ${s.ac==='m'?'hace mímica':'dibuja'}`)}
       ${yo?local?`<div class="mi-pa ta" id="mi-pa"><div class="mi-cs">${chip(s)}</div><button class="mj-btn alt" id="mi-mi">Ver mi palabra</button></div>`:`<div class="mi-pa ch"><div class="mi-cs">${chip(s)}</div><p>${esc(W[s.w].t)}</p></div>`:`<div class="mi-cs so">${chip(s)}</div>`}
       ${s.ac==='d'?yo?'<div id="mi-li"></div>':lienz('mi-cv',`Dibujo de ${nm}`):yo?'':`<div class="mi-es"><span class="mi-ic mu">${IC.m}</span><h3>¡Mira a ${nm}!</h3></div>`}
-      ${puede?`<form id="mi-f"><label class="ga-l" for="mi-i">¿Qué es?</label><div class="mj-row"><input class="mj-in" id="mi-i" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Escribe tu respuesta"><button class="mj-btn">Enviar</button></div></form>`:''}
+      ${puede||yo&&local&&s.ac==='d'?`<form id="mi-f"><label class="ga-l" for="mi-i">${yo?'¿Qué ven los demás?':'¿Qué es?'}</label><div class="mj-row"><input class="mj-in" id="mi-i" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Escribe tu respuesta"><button class="mj-btn">Enviar</button></div></form>`:''}
       <ul class="mi-gu" id="mi-gu" aria-live="polite"></ul>
-      ${yo?`<div class="mi-ac">${s.eq?'<button class="mj-btn big2" id="mi-ok">¡Acertada!</button>':`<b>¿Quién lo ha acertado?</b><div class="mi-qu">${range(s.np,i=>i).filter(i=>i!==s.t).map(i=>`<button class="mj-btn" data-j="${i}"><i style="background:${PCOL[i]}"></i>${esc(c.n(i))}</button>`).join('')}</div>`}
+      ${yo?`<div class="mi-ac">${s.eq?'<button class="mj-btn big2" id="mi-ok">¡Acertada!</button>':`<b id="mi-qt">¿Quién lo ha acertado?</b><div class="mi-qu">${range(s.np,i=>i).filter(i=>i!==s.t).map(i=>`<button class="mj-btn" data-j="${i}"><i style="background:${PCOL[i]}"></i>${esc(c.n(i))}</button>`).join('')}</div>`}
         <div class="jg-row">${btCam(s)}<button class="mj-btn alt" id="mi-fin">${s.pa?'Me rindo':'Terminar el turno'}</button></div></div>`:''}</div>`;
     const N=ui.node=E.firstChild;ui.k=k;ui.tick=cuenta(J,s,N,yo);
     if(yo){
@@ -188,10 +188,16 @@ function juega(E,c,J){
       if(s.ac==='d'){
         const D=J.mio={i:k,s:0,ops:[],cur:null,ult:[],cambio:false};D.yo=D;J.dib.set(k,D);
         lienzo($('mi-li'),{al:(o,x)=>{D.ops=o;D.cur=x;D.cambio=true}})}}
+    // En un solo dispositivo, quien adivina escribe aquí mismo; si es correcta y no se sabe de quién es, se pregunta.
+    if(yo&&$('mi-f')){
+      const I=$('mi-i');$('mi-f').onsubmit=e=>{e.preventDefault();const x=R.burDec(R.burEnc(I.value,60),60);if(!x)return;I.value='';
+        if(!acierta(s.w,x)){(ui.no=ui.no||[]).unshift(x);ui.no.length=Math.min(6,ui.no.length);$('mi-gu').innerHTML=ui.no.map(y=>`<li>«${esc(y)}» no es</li>`).join('');return I.focus()}
+        const l=range(s.np,i=>i).filter(i=>adivina(s,i));if(s.eq||l.length===1)return c.send({t:'ok',j:s.eq?s.t:l[0]});
+        I.blur();$('mi-f').hidden=true;$('mi-gu').innerHTML='';$('mi-qt').textContent=`¡Sí, es «${W[s.w].t}»! ¿Quién lo ha dicho?`;$('mi-qt').scrollIntoView({block:'center'})}}
     if(puede){
       const I=$('mi-i');$('mi-f').onsubmit=e=>{e.preventDefault();const x=R.burDec(R.burEnc(I.value,60),60);if(!x)return;c.g.send({t:'g',x:R.burEnc(x,60),n:Date.now()});I.value='';I.focus()};
       if(matchMedia('(pointer:fine)').matches)I.focus({preventScroll:true})}}
-  $('mi-gu').innerHTML=lista(s,c);
+  if(!local)$('mi-gu').innerHTML=lista(s,c);
   const cv=$('mi-cv');if(cv){const pon=i=>{if(i===k&&cv.isConnected)pinta(cv,render(J.dib.get(k)?.ops||[]))};J.pinta=pon;if(!listo)pon(k)}
   J.tick=ui.tick;ui.tick()}
 
@@ -204,7 +210,7 @@ function resumen(E,c,J){
 
 const U={mimica:{n:'Mímica y dibujo',grupo:1,time:'10 a 30 min',d:'Te toca una palabra y los demás la adivinan por tus gestos o por tu dibujo. Con películas, animales, refranes y más.',col:(s,i)=>s?.eq?ECOL[i%2]:PCOL[i],
   hl:(s,i)=>i===s.t&&s.ph!=='rd',
-  rules:['Por turnos, a una persona le sale una <b>palabra secreta</b>. La lee, pulsa «Empezar» y corre el tiempo.','En <b>mímica</b> la explica con gestos, sin hablar ni hacer ruidos. Tenéis que veros, en persona o por videollamada.','En <b>dibujo</b> la dibuja en la pantalla, sin letras ni números, y los demás ven el dibujo mientras lo hace.','Los demás la dicen <b>en voz alta</b>, y quien tiene la palabra marca quién ha acertado. En una sala también se puede <b>escribir</b> la respuesta: si es correcta, cuenta sola, aunque tenga alguna errata.','Cada acierto da un punto a quien adivina y otro a quien hace los gestos o el dibujo. <b>Por equipos</b>, un punto para el equipo.',`En cada turno puedes <b>cambiar</b> la palabra ${CAMB} veces.`,'Con dos personas jugáis juntos: a ver cuántas sacáis.'],
+  rules:['Por turnos, a una persona le sale una <b>palabra secreta</b>. La lee, pulsa «Empezar» y corre el tiempo.','En <b>mímica</b> la explica con gestos, sin hablar ni hacer ruidos. Tenéis que veros, en persona o por videollamada.','En <b>dibujo</b> la dibuja en la pantalla, sin letras ni números, y los demás ven el dibujo mientras lo hace.','Los demás la dicen <b>en voz alta</b>, y quien tiene la palabra marca quién ha acertado. También se puede <b>escribir</b> la respuesta, cada uno en su móvil o, en los dibujos, en el móvil que compartís: si es correcta, cuenta sola, aunque tenga alguna errata.','Cada acierto da un punto a quien adivina y otro a quien hace los gestos o el dibujo. <b>Por equipos</b>, un punto para el equipo.',`En cada turno puedes <b>cambiar</b> la palabra ${CAMB} veces.`,'Con dos personas jugáis juntos: a ver cuántas sacáis.'],
   stat:(s,i)=>`${s.eq?EQ[i%2]+' · ':''}${pl(puntos(s,i),'punto','puntos')}`,
   who:(s,c)=>{const n=hechas(s);return c.end?s.np===2?`¡${pl(s.sc[0],'acierto','aciertos')}!`:s.eq&&c.end&&puntos(s,0)!==puntos(s,1)?`¡Gana el ${EQ[puntos(s,0)>puntos(s,1)?0:1].toLowerCase()}!`:'':s.ph==='rd'?s.pa?n?'¡Acertada!':'No ha salido':pl(n,'acierto','aciertos'):c.me===s.t&&c.g.mode!=='local'?'Te toca':`Turno de ${c.n(s.t)}`},
   note:s=>s.ph==='rd'?'':`${s.eq?EQ[s.t%2]+'. ':''}Turno ${s.tn+1} de ${s.nt}.`,hint:()=>'',
