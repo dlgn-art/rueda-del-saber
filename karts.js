@@ -29,7 +29,7 @@ const $=id=>document.getElementById(id),F=window.F3D,ava=window.FIESTA_A,store=w
 const FC=['#e8772e','#3f9b45','#d9558c','#3c78b8','#6b5a52','#8d7bd8','#0f8a7e','#27364d'],MC=['#f2b61f','#b9c2cc','#c67b3c'],BOTS=['Tuerca','Chispa','Bulón','Muelle','Arandela','Pistón','Bobina'];
 const nm=(c,i)=>i<c.s.h?c.s.h===1&&c.n(i)==='Tú'?'Zorro':c.n(i):BOTS[(i-c.s.h)%7],calm=matchMedia('(prefers-reduced-motion:reduce)'),touch=matchMedia('(pointer:coarse)').matches;
 const time=v=>v>=OUT?'No llega':`${Math.floor(v/60000)}:${((v%60000)/1000).toFixed(2).padStart(5,'0').replace('.',',')}`;
-const cfg=()=>({c:touch?'v':'t',s:1,...store.get('ktCfg',{})}),save=o=>store.set('ktCfg',{...cfg(),...o});
+const cfg=()=>({s:1,...store.get('ktCfg',{})}),save=o=>store.set('ktCfg',{...cfg(),...o});
 
 /* ---------- El móvil como volante ----------
    Se usa la dirección de la gravedad vista desde la pantalla, así que da igual en qué posición se sujete.
@@ -46,9 +46,9 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent),VOL=(()=>{
     // En iPhone hay que pedir permiso desde un toque
     async ask(){try{if(typeof window.DeviceOrientationEvent?.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')return false}catch(e){return false}V.start();return true},
     ok:()=>seen>0&&performance.now()-seen<1e4, // con el móvil quieto casi no llegan avisos
-    center(){zero=clamp(now(),-28,28)},reset(){zero=0;flip=1},
+    center(k=1){zero+=(clamp(now(),-28,28)-zero)*k},reset(){zero=0;flip=1},
     // Si al salir la gravedad dice que la pantalla está cabeza abajo, se corrige
-    down:()=>(now(),up<-.35),flip(){flip=-flip},deg:soft,
+    down:()=>(now(),up<-.2),flip(){flip=-flip},deg:soft,
     st(){const a=soft(),f=full[cfg().s]??30,q=clamp((Math.abs(a)-2.5)/(f-2.5),0,1);return Math.sign(a)*q**1.15}};
   return V})();
 const wheelSvg='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="none" stroke="#1d211f" stroke-width="14"/><circle cx="50" cy="50" r="41" fill="none" stroke="#f4efe4" stroke-width="7"/><path d="M12 50h26M62 50h26M50 62v26" stroke="#1d211f" stroke-width="15"/><path d="M10 50h28M62 50h28M50 62v28" stroke="#f4efe4" stroke-width="8"/><circle cx="50" cy="50" r="14" fill="#d9302c" stroke="#f4efe4" stroke-width="4"/><path d="M50 4v12" stroke="#ffd23f" stroke-width="8"/></svg>';
@@ -165,8 +165,7 @@ function carrera(c,host){
   const el=document.createElement('div');el.className='kt';const N8=s.np;
   el.innerHTML=`<div class="kt-c"></div><div class="kt-nata" hidden></div><div class="kt-pos"><b>1</b><span>º</span></div><div class="kt-top"><span class="kt-lap"></span><span class="kt-tm">0:00,0</span></div><div class="kt-map">${mapa(T.ci,'',range(N8,i=>`<circle r="${i===me?11:8}" fill="${FC[i%8]}" stroke="${i===me?'#fff':'#1d211f'}" stroke-width="${i===me?5:3}"/>`).join(''))}</div>
    <div class="kt-msg" role="status" aria-live="polite"></div><div class="kt-hit" aria-live="polite"></div><div class="kt-w">${wheelSvg}</div>
-   <button class="kt-b kt-dr" type="button"><b>Derrapar</b><small>recto, frena</small></button><button class="kt-b kt-it" type="button" aria-label="Lanzar objeto"><i></i><small></small></button><button class="kt-b kt-l" type="button" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M16 4L7 12l9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="kt-b kt-r" type="button" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-   <button class="kt-m" type="button" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="kt-menu" hidden></div>`;
+   <div class="kt-it"><i></i><small></small></div><div class="kt-lado"><span>◀ Toca este lado</span><span>Toca este lado ▶</span></div><button class="kt-m" type="button" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="kt-menu" hidden></div>`;
   document.body.append(el);document.documentElement.classList.add('kt-on');const q=x=>el.querySelector(x),W=mundo(T),X=W.K.T,cam=new X.PerspectiveCamera(66,1,.1,700);let dead=0,ph='espera',lastC=0,lastB=0,lastA=0,cd=0,cd0=0,endAt=0,sent=0,ready={},goAt=0,shake=0,fov=66,wrong=0,resAt=0;
   const ctl={st:0,dr:0,br:0,use:0},key={},btn={l:0,r:0};let man=0;
   const say=(t,ms=1500,cls='')=>{const m=q('.kt-msg');m.textContent=t;m.className='kt-msg on '+cls;clearTimeout(m.z);m.z=setTimeout(()=>m.className='kt-msg',ms)},hit=(t)=>{const m=q('.kt-hit');m.textContent=t;m.classList.add('on');clearTimeout(m.z);m.z=setTimeout(()=>m.classList.remove('on'),1900)};
@@ -186,12 +185,17 @@ function carrera(c,host){
   function meta(k){Z.rank();const p=k.rk;say(p===1?'¡Primero!':`¡${p}.º!`,3000,'big');buzz([80,60,80,60,200]);B(k,24,['#ffd23f','#e0457b','#2a78c9','#2e9e5b'],{ms:1500,up:12});finish(k.fin);el.classList.add('done');if(sala)setTimeout(()=>!dead&&say('Esperando a que lleguen los demás…',6e4,'low'),3000)}
   const finish=v=>{if(sent)return;sent=v;g.send({t:'fin',v})};
   /* Mandos */
-  const mode=()=>cfg().c,setMode=()=>{man=mode()==='t'||!VOL.ok();el.classList.toggle('tac',!!man&&touch);el.classList.toggle('vol',!man)};
-  const hold=(x,k)=>{const b=q(x),f=v=>e=>{e.preventDefault();btn[k]=v;b.classList.toggle('dn',!!v)};b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}f(1)(e)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=f(0)};hold('.kt-l','l');hold('.kt-r','r');hold('.kt-dr','d');q('.kt-it').onpointerdown=e=>{e.preventDefault();ctl.use=1};q('.kt-it').onclick=e=>{if(!e.detail)ctl.use=1};
+  const mode=()=>touch?'v':'t',setMode=()=>{man=mode()==='t'||!VOL.ok();el.classList.toggle('tac',!!man&&touch)};
+  // Un toque en cualquier sitio lanza el objeto antes de tiempo. Sin sensor de giro, se conduce tocando un lado u otro.
+  const C0=q('.kt-c'),lado=e=>{const o=VOL.rot;return (o?(o>0?e.clientY/innerHeight:1-e.clientY/innerHeight):e.clientX/innerWidth)<.5?'l':'r'};
+  C0.onpointerdown=e=>{e.preventDefault();if(!man)return void(ctl.use=1);if(touch){btn.l=btn.r=0;btn[lado(e)]=1;el.classList.add('ya')}};C0.onpointermove=e=>{if(touch&&man&&(btn.l||btn.r)){btn.l=btn.r=0;btn[lado(e)]=1}};C0.onpointerup=C0.onpointercancel=C0.onpointerleave=()=>{btn.l=btn.r=0};
+  // En el móvil los objetos se lanzan solos cuando vienen bien, y como mucho a los seis segundos
+  let itT=0;const solo=dt=>{if(!M||M.it<0||M.fin){itT=0;return}itT+=dt;const t=IT[M.it].k,i=Math.floor(M.s),ahead=(n,f)=>range(n,j=>f((i+j)%T.N)).some(Boolean),near=(a,b)=>Z.K.some(k=>k!==M&&!k.fin&&k.T-M.T>a&&k.T-M.T<b);
+    const ok=t==='turbo'?!ahead(26,j=>Math.abs(T.k[j])>.025||T.gap[j]):t==='alas'?ahead(24,j=>T.el[j]==='a'||T.er[j]==='a'):t==='erizo'?near(4,60):t==='pringue'?near(-25,-3):t==='tarta'||t==='seismo'?M.rk>1:1;if(itT>.9&&ok||itT>6)ctl.use=1};
   const kd=e=>{const m={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowDown:'b',s:'b',S:'b',Shift:'d',' ':'u',ArrowUp:'u',w:'u',W:'u',Escape:'x'}[e.key];if(!m||e.target.closest?.('input'))return;e.preventDefault();const dn=e.type==='keydown';if(m==='u'&&dn&&!key.u)ctl.use=1;if(m==='x'&&dn)menu();key[m]=dn?1:0};
   addEventListener('keydown',kd);addEventListener('keyup',kd);el.oncontextmenu=e=>e.preventDefault();
-  function menu(){const m=q('.kt-menu');if(!m.hidden){m.hidden=true;return}const f=()=>{const o=cfg();m.innerHTML=`<b>Manejo</b><div>${[['v','Volante'],['t',touch?'Táctil':'Teclado']].map(([v,t])=>`<button data-c="${v}" aria-pressed="${o.c===v}">${t}</button>`).join('')}</div><b>Sensibilidad del volante</b><div>${['Suave','Normal','Alta'].map((t,i)=>`<button data-s="${i}" aria-pressed="${o.s===i}">${t}</button>`).join('')}</div><div><button data-z>Centrar el volante aquí</button><button data-i aria-pressed="${!!o.i}">Invertir el giro</button></div><div><button data-k>Seguir</button><button data-q>Salir de la partida</button></div>`;
-      m.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const d=b.dataset;if(d.c){if(d.c==='v')await VOL.ask();save({c:d.c});setMode();f()}else if(d.s){save({s:+d.s});f()}else if('i' in d){save({i:cfg().i?0:1});f()}else if('z' in d){VOL.center();m.hidden=true}else if('k' in d)m.hidden=true;else if(d.y){api.stop();$('jg-exit')?.click()}else{b.dataset.y=1;b.textContent='¿Seguro? Pulsa otra vez'}})};f();m.hidden=false}
+  function menu(){const m=q('.kt-menu');if(!m.hidden){m.hidden=true;return}const f=()=>{const o=cfg();m.innerHTML=`<b>Sensibilidad del volante</b><div>${['Suave','Normal','Alta'].map((t,i)=>`<button data-s="${i}" aria-pressed="${o.s===i}">${t}</button>`).join('')}</div><div><button data-z>Centrar el volante aquí</button><button data-i aria-pressed="${!!o.i}">Invertir el giro</button></div><div><button data-k>Seguir</button><button data-q>Salir de la partida</button></div>`;
+      m.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const d=b.dataset;if(d.s){save({s:+d.s});f()}else if('i' in d){save({i:cfg().i?0:1});f()}else if('z' in d){VOL.center();m.hidden=true}else if('k' in d)m.hidden=true;else if(d.y){api.stop();$('jg-exit')?.click()}else{b.dataset.y=1;b.textContent='¿Seguro? Pulsa otra vez'}})};f();m.hidden=false}
   q('.kt-m').onclick=menu;
   // El juego siempre va apaisado: si la pantalla está de pie, se gira el dibujo
   let lastO=90;const fit=()=>{const o=typeof window.orientation==='number'?window.orientation:screen.orientation?.angle||0;if(Math.abs(o)===90||o===270)lastO=o===270?-90:o;const r=touch&&innerHeight>innerWidth?lastO:0;VOL.rot=r;el.classList.toggle('rot',!!r);el.style.setProperty('--vw',innerWidth+'px');el.style.setProperty('--vh',innerHeight+'px');el.style.setProperty('--ro',r+'deg')};
@@ -202,9 +206,9 @@ function carrera(c,host){
     if(dead)return;tt+=dt;const now=performance.now();
     // Volante
     const auto=man&&mode()==='v'&&VOL.ok();if(auto||!man&&mode()==='v'&&!VOL.ok()&&now-t00>1500)setMode();
-    const kx=(key.r||btn.r?1:0)-(key.l||btn.l?1:0);ctl.st=kx?ctl.st+(kx-ctl.st)*Math.min(1,dt*10):!man?VOL.st():ctl.st*Math.max(0,1-dt*14);ctl.dr=key.d||btn.d||0;ctl.br=key.b||0;
+    const kx=(key.r||btn.r?1:0)-(key.l||btn.l?1:0);ctl.st=kx?ctl.st+(kx-ctl.st)*Math.min(1,dt*10):!man?VOL.st():ctl.st*Math.max(0,1-dt*14);ctl.dr=key.d||0;ctl.br=key.b||0;ctl.ez=touch?1:0;if(touch)solo(dt);
     // Cuenta atrás
-    if(ph==='cuenta'){cd-=dt;const n=Math.ceil(cd);if(n!==cd0){cd0=n;if(n>0&&n<4){say(String(n),900,'big');buzz(30)}else if(n<=0){say('¡YA!',900,'big');buzz(90)}}if(cd<=0){ph='corre';Z.go=1}}
+    if(ph==='cuenta'){cd-=dt;if(!man)VOL.center(Math.min(1,dt*1.5));const n=Math.ceil(cd);if(n!==cd0){cd0=n;if(n>0&&n<4){say(String(n),900,'big');buzz(30)}else if(n<=0){say('¡YA!',900,'big');buzz(90)}}if(cd<=0){ph='corre';Z.go=1}}
     Z.step(dt,ctl);const k=view(),i=Math.floor(k.s)%T.N;
     for(const u of Z.K){const a=Math.floor(u.s)%T.N;u.slope=-Math.atan2(T.y[(a+2)%T.N]-T.y[a],2);if(Math.abs(u.slope)>.6||T.gap[(a+2)%T.N])u.slope=0;if(!u.own&&u.lost>6)u.seen=0;U[u.i].upd(u,dt,tt,Z.go);dots[u.i].setAttribute('cx',u.x.toFixed(1));dots[u.i].setAttribute('cy',u.z.toFixed(1))}
     if(M&&(M.dr||M.turbo>1)&&Math.random()<dt*9)B(M,2,M.dr?['#ffd23f','#ff9d3c']:['#ff5a1f','#ffd23f'],{v:2,up:3,ms:450,sz:.22});
@@ -223,12 +227,12 @@ function carrera(c,host){
     const lap=clamp(Math.floor(k.T/T.N)+1,1,s.vu),h=`${k.rk}|${lap}|${k.rol>0?'r'+Math.floor(tt*12):k.it}|${Math.floor(Z.t*10)}`;
     for(const u of U)if(u.tag){const l=Math.hypot(u.g.position.x-cam.position.x,u.g.position.z-cam.position.z);u.tag.visible=l>8.5&&l<70;const z=clamp(l/16,.6,2.2);u.tag.scale.set(4.4*z,1.1*z,1)}
     if(h!==shA){shA=h;q('.kt-pos b').textContent=k.rk;q('.kt-pos').dataset.p=k.rk;q('.kt-lap').textContent=lap===s.vu?'Última vuelta':`Vuelta ${lap} de ${s.vu}`;q('.kt-tm').textContent=time(M?.fin||Z.t*1000).slice(0,-1);
-      const I=q('.kt-it'),v=k.rol>0?Math.floor(tt*12)%IT.length:M?k.it:-1;if(I.dataset.v!==String(v)){I.dataset.v=v;I.classList.toggle('on',v>=0);I.classList.toggle('rol',k.rol>0);I.firstChild.innerHTML=v>=0?icon(v):'?';I.lastChild.textContent=k.rol>0?'':v>=0?IT[v].n:'Coge una caja'}}
+      const I=q('.kt-it'),v=k.rol>0?Math.floor(tt*12)%IT.length:M?k.it:-1;if(I.dataset.v!==String(v)){I.dataset.v=v;I.classList.toggle('on',v>=0);I.classList.toggle('rol',k.rol>0);I.firstChild.innerHTML=v>=0?icon(v):'?';I.lastChild.textContent=k.rol>0?'':v>=0?IT[v].n:''}}
     q('.kt-w').style.transform=`rotate(${(M?.loco>0?-1:1)*(man?ctl.st*60:clamp(VOL.deg(),-100,100))}deg)`;q('.kt-nata').hidden=!(M?.nata>0);el.classList.toggle('loco',M?.loco>0);
     if(M&&!M.fin&&Z.go&&!M.st){const o=Math.abs(wrap(M.vd-Math.atan2(T.tx[i],T.tz[i])));wrong=o>1.9&&M.v>3?wrong+dt:0;if(wrong>.8){wrong=0;say('Vas al revés: da la vuelta',1300,'bad')}}}};
   const t00=performance.now();
   // Lo que no depende del dibujo: espera, envíos y final
-  function begin(){if(ph!=='espera')return;ph='cuenta';cd=3.9;cd0=9;if(mode()==='v'&&VOL.ok()&&VOL.down()){if(VOL.rot){lastO=-lastO;fit()}else VOL.flip()}}
+  function begin(){if(ph!=='espera')return;ph='cuenta';cd=3.9;cd0=9;if(mode()==='v'&&VOL.ok()&&VOL.down()){if(VOL.rot){lastO=-lastO;fit()}else VOL.flip()}if(mode()==='v'&&VOL.ok())VOL.center()}
   function tick(){if(dead)return;if(!host.isConnected)return api.stop();const now=performance.now(),S=K();if(g.S?.s?.sd!==sd||S.ph!=='carrera')return;
     if(ph==='espera'){const l=range(s.h,i=>i).filter(i=>i!==me&&onAir(i)&&!ready[i]&&S.r[i]==null);if(sala&&now-lastC>300){lastC=now;cast({t:'r'})}if(!l.length&&(now-t00>900)||now-t00>25000){cast({t:'g'});begin()}else if(l.length)say(`Esperando a ${l.map(name).join(', ')}…`,700,'low');return}
     if(sala&&M&&now-lastC>120){lastC=now;cast({t:'p',q:Z.pack(M)})}
@@ -255,20 +259,19 @@ function salida(E,c){
   const s=c.s,g=c.g,ci=s.ci[s.e],D=P.C[ci],k=`p${s.sd}`;if(E.firstChild?.dataset?.k===k){const w=$('kt-wt');if(w)w.textContent=falta(c);return}
   if(!F?.ok()){E.innerHTML=`<div class="fi-mini ka" data-k="${F?.failed()?k:''}"><h3>${F?.failed()?'Aquí no se puede correr':'Preparando el circuito…'}</h3><p>${F?.failed()?'Este juego necesita gráficos 3D y este navegador no los tiene. Prueba con otro navegador o con otro móvil.':'Se está descargando el motor 3D.'}</p>${F?.failed()?'<button class="mj-btn big2" id="kt-no">Seguir sin correr</button>':''}</div>`;if($('kt-no'))$('kt-no').onclick=()=>{g.send({t:'fin',v:9e6});if(g.host||s.h<2)setTimeout(()=>g.send({t:'bots',r:R.ktGuess(s)}),400)};else F?.load().then(()=>{if(g.S?.s?.sd===s.sd&&E.isConnected)salida(E,c)});return}
   const rec=recs()[rk(s)];VOL.rot=0;
-  const paint=()=>{const o=cfg();E.innerHTML=`<div class="fi-mini ka" data-k="${k}">${s.ci.length>1?`<p class="fi-kd">Carrera ${s.e+1} de ${s.ci.length}</p>`:''}<h3>${D.n}</h3><div class="ka-2"><div class="ka-map">${mapa(ci)}</div><div><p>${D.d}</p><p class="ka-dif">Dificultad <span aria-label="${D.dif} de 4">${range(4,i=>`<i class="${i<D.dif?'on':''}"></i>`).join('')}</span></p><p class="ka-ley"><i></i>En naranja, los tramos sin borde.</p>${rec?`<p class="fi-kd">Tu récord: ${time(rec)}</p>`:''}</div></div>
-     <div class="mj-seg ka-seg" role="group" aria-label="Manejo">${[['v','El móvil es el volante'],['t',touch?'Botones en pantalla':'Teclado']].map(([v,t])=>`<button data-c="${v}" aria-pressed="${o.c===v}">${t}</button>`).join('')}</div>
-     ${o.c==='v'?`<div class="ka-vol"><div class="ka-w" id="kt-pr">${wheelSvg}</div><div id="kt-vt"></div></div>`:`<p>${touch?'Gira con las flechas de la izquierda.':'Flechas para girar, Mayús para derrapar, abajo para frenar y espacio para lanzar el objeto.'}</p>`}
-     <button class="mj-btn big2" id="kt-go">¡A correr!</button><p class="fi-wt" id="kt-wt">${falta(c)}</p></div>`;
-    E.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{save({c:b.dataset.c});paint()});$('kt-go').onclick=go;if(o.c==='v'){VOL.start();prueba()}};
+  const paint=()=>{E.innerHTML=`<div class="fi-mini ka" data-k="${k}">${s.ci.length>1?`<p class="fi-kd">Carrera ${s.e+1} de ${s.ci.length}</p>`:''}<h3>${D.n}</h3><div class="ka-2"><div class="ka-map">${mapa(ci)}</div><div><p>${D.d}</p><p class="ka-dif">Dificultad <span aria-label="${D.dif} de 4">${range(4,i=>`<i class="${i<D.dif?'on':''}"></i>`).join('')}</span></p><p class="ka-ley"><i></i>En naranja, los tramos sin borde.</p>${rec?`<p class="fi-kd">Tu récord: ${time(rec)}</p>`:''}</div></div>
+     ${touch?`<div class="ka-vol"><div class="ka-w" id="kt-pr">${wheelSvg}</div><div id="kt-vt"></div></div>`:'<p>Flechas para girar, Mayús para derrapar, abajo para frenar y espacio para lanzar el objeto. En un móvil se conduce girándolo.</p>'}
+     ${touch&&!NET?`<a class="mj-btn big2 ka-web" href="${WEB}" target="_blank" rel="noopener">Abrir en la web y conducir moviendo el móvil</a>`:''}<button class="mj-btn ${touch&&!NET?'alt':'big2'}" id="kt-go">${touch&&!NET?'Correr aquí, tocando la pantalla':'¡A correr!'}</button><p class="fi-wt" id="kt-wt">${falta(c)}</p></div>`;
+    $('kt-go').onclick=go;if(touch){VOL.start();prueba()}};
   // Volante de prueba: gira con el móvil antes de empezar
   const vt=h=>{const t=$('kt-vt');if(t&&t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}},t0=performance.now();
-  const prueba=()=>{const w=$('kt-pr');if(!w||g.vivo)return;if(VOL.ok()){w.firstChild.style.transform=`rotate(${clamp(VOL.deg(),-100,100)}deg)`;vt('<b>El volante funciona.</b> Pruébalo: gira el móvil y se mueve contigo. En la carrera, cógelo apaisado con las dos manos.')}
+  const prueba=()=>{const w=$('kt-pr');if(!w||g.vivo)return;if(VOL.ok()){w.firstChild.style.transform=`rotate(${clamp(VOL.deg(),-100,100)}deg)`;vt('<b>El móvil responde.</b> Inclínalo a un lado y a otro y verás moverse el volante. Corre con él apaisado: tumbado o de pie, como te sea más cómodo.')}
         else if(performance.now()-t0<1300)vt('Buscando el sensor de giro…');
-    else if(NET&&IOS)vt('Coge el móvil apaisado, con las dos manos. Al pulsar «¡A correr!» el móvil te pedirá permiso para usar el sensor de movimiento: acéptalo.');
-    else vt(NET?'<b>No llega el giro de este dispositivo.</b> Puedes correr con botones. Si es un móvil, comprueba que el navegador tenga permitidos los sensores de movimiento.':`<b>Dentro de Claude no se puede usar el giro del móvil.</b> Para conducir con él, abre el juego en la web: <a href="${WEB}" target="_blank" rel="noopener">abrir Volantazo en la web</a>. Aquí puedes correr con botones.`);
+    else if(NET&&IOS)vt('Coge el móvil apaisado, tumbado o de pie. Al pulsar «¡A correr!» el móvil te pedirá permiso para usar el sensor de movimiento: acéptalo.');
+    else vt(NET?'<b>No llega el movimiento de este móvil.</b> Comprueba que el navegador tenga permitidos los sensores de movimiento. Mientras, puedes conducir tocando un lado u otro de la pantalla.':'<b>Dentro de la app de Claude no se puede leer el movimiento del móvil.</b> En la web sí: el kart va hacia donde lo inclinas.');
     requestAnimationFrame(prueba)};
   const go=async()=>{if(g.vivo)return;const b=$('kt-go');b.disabled=true;if(touch)try{await document.documentElement.requestFullscreen?.({navigationUI:'hidden'});await screen.orientation?.lock?.('landscape')}catch(e){}
-    if(cfg().c==='v')await VOL.ask();if(!E.isConnected||g.S?.s?.sd!==s.sd||g.vivo)return;try{g.vivo=carrera(c,E)}catch(e){console.error(e);document.querySelectorAll('.kt').forEach(x=>x.remove());document.documentElement.classList.remove('kt-on');b.disabled=false;return}b.textContent='En carrera…'};
+    if(touch)await VOL.ask();if(!E.isConnected||g.S?.s?.sd!==s.sd||g.vivo)return;try{g.vivo=carrera(c,E)}catch(e){console.error(e);document.querySelectorAll('.kt').forEach(x=>x.remove());document.documentElement.classList.remove('kt-on');b.disabled=false;return}b.textContent='En carrera…'};
   paint();
   // Quien no llega a salir no bloquea al resto
   if(s.h>1){let t=0;const iv=setInterval(()=>{const S=g.S?.s;if(!S||S.sd!==s.sd||S.ph!=='carrera'||!E.isConnected||S.r[c.me]!=null)return clearInterval(iv);if(g.vivo||c.me<0)return;if(S.r.some((v,i)=>i<S.h&&v!=null&&v<OUT)&&(t++>45)){clearInterval(iv);g.send({t:'fin',v:9e6})}},1000)}}
@@ -280,7 +283,7 @@ function result(E,c){
 function final(E,c){const s=c.s,k=`f${s.id}`;if(E.firstChild?.dataset?.k===k)return;const o=table(s);
   E.innerHTML=`<div class="fi-mini ka" data-k="${k}"><div class="fi-ln tall" id="fi-ln"></div><h3>${s.ci.length>1?'Clasificación de la copa':'Clasificación'}</h3><ul class="fi-ls">${o.map((i,j)=>row(c,i,j,s.wn[i]?`${s.wn[i]} ${s.wn[i]===1?'carrera ganada':'carreras ganadas'}`:'',`${pts(s.pt[i])}`)).join('')}</ul></div>`;lineup(pod(o),{party:1,top:1.6,bg:'#7cc3ee',floor:'#ffd23f'})}
 const U={karts:{n:'Volantazo',grupo:1,time:'3 a 15 min',d:'Carreras de karts en 3D con el móvil como volante. Seis circuitos con saltos y caídas, y cajas sorpresa para atacar.',col:(s,i)=>FC[i%8],
-  rules:['Coge el móvil <b>apaisado, como un volante</b>, y gíralo para girar el kart. Acelera solo.','Mantén <b>Derrapar</b> mientras giras para cerrar más la curva: al soltarlo sales con un acelerón. Si vas recto, ese botón frena.','En los tramos sin borde <b>te puedes caer</b>. Vuelves a la pista, pero pierdes unos segundos. Si te caes tres veces seguidas en el mismo sitio, vuelves con alas.','Rompe las <b>cajas</b>. Pueden darte algo bueno (guindilla, pompa, alas), un ataque (erizo rodante, pringue, tarta, terremoto) o un disgusto (petardo, volante loco, pinchazo).','Los ataques se lanzan tocando el botón del objeto. Quien va último recibe mejores cosas.','La <b>copa</b> son cuatro carreras: 10, 8, 6, 5, 4, 3, 2 y 1 puntos según el puesto.','El giro del móvil funciona en la web. Dentro de la app de Claude se conduce con botones.'],
+  rules:['Pon el móvil <b>apaisado, tumbado o de pie</b>, e inclínalo a un lado u otro: el kart va hacia donde lo mueves. Acelera solo y no hay botones.','El centro es la postura que tengas al salir. Puedes volver a centrarlo o cambiar la sensibilidad en el menú.','En los tramos sin borde <b>te puedes caer</b>. Vuelves a la pista, pero pierdes unos segundos. Si te caes tres veces seguidas en el mismo sitio, vuelves con alas.','Rompe las <b>cajas</b>. Pueden darte algo bueno (guindilla, pompa, alas), un ataque (erizo rodante, pringue, tarta, terremoto) o un disgusto (petardo, volante loco, pinchazo).','Los objetos <b>se lanzan solos</b> en buen momento. Si quieres adelantarte, toca la pantalla. Quien va último recibe mejores cosas.','La <b>copa</b> son cuatro carreras: 10, 8, 6, 5, 4, 3, 2 y 1 puntos según el puesto.','El movimiento del móvil funciona en la web, no dentro de la app de Claude. Con ordenador se juega con las flechas, y Mayús derrapa.'],
   who:(s,c)=>{if(c.end){const w=table(s)[0];return `¡Gana ${nm(c,w)}!`}return s.ph==='res'?'Resultado':s.ci.length>1?'Copa':'En la salida'},stat:()=>'',note:()=>'',hint:()=>'',
   paint(E,c){
     const {s,g}=c;if(g.vivo&&(s.ph!=='carrera'||g.vivo.key!==s.id+'.'+s.e+'.'+s.sd))g.vivo.stop();

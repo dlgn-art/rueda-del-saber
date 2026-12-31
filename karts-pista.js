@@ -118,7 +118,7 @@ function race(o){
     if(k.dr&&(!c.dr||!ctl||k.v<9)){if(ctl&&k.dt>.8){k.turbo=Math.max(k.turbo,k.dt>1.9?1.3:.7);say('chispa',k)}k.dr=0}
     let rate=1.55;if(k.dr){k.dt+=dt;st=k.dr*.62+st*.55;rate=1.75}
     const brake=c.br||c.dr&&!k.dr&&k.v>0;
-    let top=Z.vtop(k)*(off&&!(k.fly>0||k.turbo>0)?.5:1)*(k.flat>0?.62:1)*(k.slow>0?.6:1)*(k.nata>0&&k.bot?.82:1)*(k.dr?.95:1);if(k.turbo>0)top=Math.max(top*1.38,34*(k.flat>0?.7:1));
+    let top=Z.vtop(k)*(off&&!(k.fly>0||k.turbo>0)?.5:1)*(k.flat>0?.62:1)*(k.slow>0?.6:1)*(k.nata>0&&k.bot?.82:1)*(k.dr?.95:1)*(c.ez&&Math.abs(k.steer)>.8?.88:1);if(k.turbo>0)top=Math.max(top*1.38,34*(k.flat>0?.7:1));
     if(!Z.go)top=0;
     if(!ctl){k.v-=k.v*2.2*dt}else if(brake)k.v=Math.max(-4,k.v-24*dt);else if(k.v<top)k.v+=(k.turbo>0?34:15*(1.12-k.v/Math.max(top,1)))*dt;else k.v-=(k.v-top)*(off?4:1.8)*dt;
     k.steer+=(st-k.steer)*Math.min(1,dt*12);
