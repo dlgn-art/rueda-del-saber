@@ -10,7 +10,7 @@ Trivial en español con multijugador por enlace (tableros, dado y casillas espec
 - `unicornios.js`: Unicornios revueltos, juego de cartas con mazo propio.
 - `burrada.js`: Menuda burrada, de completar frases con cartas propias y comodines para escribir.
 - `garabato.js`: Garabato escacharrado, de escribir, dibujar y pasar el álbum, con quince modos.
-- `monstruos.js`: Monstrobits, piedra, papel o tijera con 60 monstruos de píxeles y 3, 6 o 10 elementos.
+- `monstruos.js`: Monstrobits, piedra, papel o tijera con 70 monstruos de píxeles y 3, 6 o 10 elementos.
 - `isla.js`: Isla nueva, de colonizar una isla de hexágonos.
 - `linea.js`: La línea del arte, de ordenar obras de arte por fecha, a solas o entre varios.
 - `juegos-reglas.js`: reglas de los juegos de mesa. `juegos.js`, `juegos.css`: inicio, salas y tableros de esos juegos.

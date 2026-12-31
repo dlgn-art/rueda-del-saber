@@ -38,7 +38,7 @@ const WIN=`02 El fuego quema la planta
 96 La luz funde el hielo
 98 La luz disipa la sombra`.split('\n').map(l=>[+l[0],+l[1],l.slice(3)]);
 const why=(a,b)=>WIN.find(w=>w[0]===a&&w[1]===b)?.[2]||'',beats=(a,b)=>!!why(a,b);
-/* Seis monstruos por elemento, de menor a mayor fuerza. De cada uno solo se dibuja la mitad izquierda, de hasta ocho
+/* Seis monstruos por elemento, de menor a mayor fuerza, y al final uno especial de cada elemento, que sale con cualquier fuerza. De cada uno solo se dibuja la mitad izquierda, de hasta ocho
    píxeles por fila y pegada al centro; la derecha es su reflejo. # oscuro, o medio, - claro, + brillo. */
 const ART=`Cerillo #/#o/#oo/#o--/#o-#-/#o---/##oo/###/#+/##+/#.#+/#+/#+/##+/###
 Ascuín #/##o/#..#o/##.#oo/#o#oo-/#ooo--/#oo---/#oo+#-/#oo+#-/#oo----/#ooo-##/#oooo--/#ooooo/#####/##..
@@ -99,14 +99,26 @@ Velón .......#/......#+/.....#+-/.....#+-/......##/....###o/...#++#+/...#++++/.
 Farolín ......##/.....#../....####/...#oooo/..######/..#+-+++/..#+#+++/..#+#+++/..#+++++/..#++###/..#+++#-/..#-++++/..######/...#oooo/....####
 Estrellote .......#/......#+/......#+/.....#++/######++/#+++++++/.#++#+++/..#+#+++/...#++++/...#++##/..#+++#-/..#+++++/.#+++##+/.#+##..#/.##.....
 Lunaria .##...../#+#...../#+#..../#++#..##/#+++##++/.#++++++/.#-+++++/..#-##++/..#-+#++/..#-++++/..#--+##/...#--++/....####/...#--++/..#---++/..######
-Solazón #..#...#/.#.#..##/..######/.##+++++/#.#+++++/.#++##++/##+++#++/.#++++++/##+-++++/.#+--###/#.#+#ooo/.##++###/..##++++/.#.#####/#..#..##/......#.`.split('\n').map(l=>{const [n,a]=l.split(' ');return [n,a.split('/').map(r=>{r=r.padStart(8,'.');return r+[...r].reverse().join('')})]});
-const F=6,type=m=>m/F|0,pow=m=>m%F+1;
+Solazón #..#...#/.#.#..##/..######/.##+++++/#.#+++++/.#++##++/##+++#++/.#++++++/##+-++++/.#+--###/#.#+#ooo/.##++###/..##++++/.#.#####/#..#..##/......#.
+Barbacoyote #......./##...#../#o#.##.#/#oo###o#/#ooooooo/#oo##ooo/#oo+#ooo/.#oooooo/..#oo---/...#--##/########/#+#+#+#+/########/.#--#--#/..######/.##..#..
+Besugordo .......#/.....##o/..###ooo/.#oooooo/#oo+++oo/#o++##+o/#o++##+o/#oo+++oo/#ooooooo/#o--####/#--#++++/#--#####/.#------/..##----/.#o#####/.##.....
+Casisimio ....####/..##oooo/.#oooooo/.#oo--oo/####----/#-##+#--/#-##+#--/.###----/..#---#-/..#-----/..#-####/.##o----/#oo#####/#o#oo---/#o#oo---/####.###
+Ayatelele ..#...../...#..../....#..#/########/#ooooooo/#o######/#o#+++++/#o#+##++/#o#+##++/#o#+++++/#o#++###/#o#++#--/#o######/#ooooooo/########/.##.....
+Cavernabeu ###...../#+#..###/###.##oo/.#.#oooo/.##oo-oo/#ooo####/#oo#####/#oo##+##/#oo##++#/#oo#####/#oo##+#+/#oo##+++/#oo#####/#oo#----/#ooo#---/########
+Abanicornio .......#/......#+/.#.#..#-/#+#+#.#+/#+-+-###/#+-+-#++/.#+-#+++/.#+-#+#+/..#+#+#+/..#-#+++/...##--+/....#-#-/....#---/..######/.#++++++/.##..##.
+Helabuelo .....###/...##+++/..#+++++/.#++++++/.#######/.#+##+#+/.#+##+##/.#+++++#/.#+####+/..#---#-/...#----/..######/...#o-o-/....#-o-/.....#o-/......##
+Marvin ....####/...#++++/..#++###/..#+#---/..#+#-##/..#+#-#+/..#+#---/..#+##--/.#######/#+++++++/########/#-##-##-/.#######/...#oooo/....####/...#.#..
+Vampijama ....####/...#----/..#-++++/..######/#.#+++++/###+##++/#-#++#++/.##+++++/..#+####/..#++#+#/...##+++/.#######/#+#-+-+-/#+#-+-+-/#+#-+-+-/.###.###
+Martiañicos ......#./.......#/....####/...#----/...#-##-/...#-##-/.#.#----/..#.####/.####.#o/#----##o/#-#-#.#o/#-#-#.##/#----#.#/.####..#/.#--#.#o/.#..#.##`.split('\n').map(l=>{const [n,a]=l.split(' ');return [n,a.split('/').map(r=>{r=r.padStart(8,'.');return r+[...r].reverse().join('')})]});
+const F=6,N=60,type=m=>m%N/F|0,pow=m=>m%N%F+1,art=m=>ART[m<N?m:N+type(m)]; // los especiales suman 60 a su número
 
 // Resultado de a contra b: 1 gana, -1 pierde, 0 empate. Si ningún elemento gana al otro, decide la fuerza.
 const duel=(a,b)=>beats(type(a),type(b))?1:beats(type(b),type(a))?-1:Math.sign(pow(a)-pow(b));
 const LV=[3,6,10],DU={3:5,6:5,10:7},EXTRA=3;
 /* Todos reciben los mismos elementos y las mismas fuerzas, repartidas de otra manera: nadie sale con ventaja. */
-const team=n=>{const p=mix(n===10?[1,2,3,4,5,6,2,3,4,5]:[1,2,3,4,5,6]);return p.map((x,k)=>(n===3?k>>1:k)*F+x-1)};
+const team=n=>{const p=mix(n===10?[1,2,3,4,5,6,2,3,4,5]:[1,2,3,4,5,6]);const sp=range(n,()=>Math.random()<.4?1:0);
+  // Un especial como mucho por elemento: cambia el dibujo y el nombre, no el elemento ni la fuerza.
+  return p.map((x,k)=>{const e=n===3?k>>1:k,z=sp[e];sp[e]=0;return e*F+x-1+(z?N:0)})};
 const lvl=s=>s.fs[s.f];
 const deal=s=>{s.tm=range(s.np,()=>team(lvl(s)))};
 const lead=s=>{const m=Math.max(...s.sc);return range(s.np,i=>i).filter(i=>s.sc[i]===m)};
@@ -138,22 +150,22 @@ Object.assign(R,{bitArt:ART,bitWin:WIN,bitDuel:duel,bitTeam:team});
 window.BITS=({R,esc,range,PCOL,pl,acts,list})=>{
 const INK={'#':'#1f3a2a',o:'#4d7a4a','-':'#93b558','+':'#e6f2b4'},memo={};
 // Cada monstruo es un SVG con un trazado por tono, juntando los píxeles seguidos de cada fila.
-const body=m=>memo[m]??=(()=>{const a=ART[m][1],P={};a.forEach((r,y)=>{for(let x=0;x<16;){let e=x+1;while(r[e]===r[x])e++;if(r[x]!=='.')P[r[x]]=(P[r[x]]||'')+`M${x} ${y+16-a.length}h${e-x}v1h${x-e}z`;x=e}});return Object.entries(P).map(([k,d])=>`<path fill="${INK[k]}" d="${d}"/>`).join('')})();
+const body=m=>memo[m]??=(()=>{const a=art(m)[1],P={};a.forEach((r,y)=>{for(let x=0;x<16;){let e=x+1;while(r[e]===r[x])e++;if(r[x]!=='.')P[r[x]]=(P[r[x]]||'')+`M${x} ${y+16-a.length}h${e-x}v1h${x-e}z`;x=e}});return Object.entries(P).map(([k,d])=>`<path fill="${INK[k]}" d="${d}"/>`).join('')})();
 const spr=(m,c='')=>`<svg class="mbs ${c}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${body(m)}</svg>`;
 const ico=e=>`<svg class="mbi" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${EL[e][1].match(/../g).map((h,y)=>range(8,x=>parseInt(h,16)>>(7-x)&1?`M${x} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`;
-const nm=m=>ART[m][0],wins=(e,n)=>range(n,x=>x).filter(x=>beats(e,x)),loses=(e,n)=>range(n,x=>x).filter(x=>beats(x,e));
+const nm=m=>art(m)[0],wins=(e,n)=>range(n,x=>x).filter(x=>beats(e,x)),loses=(e,n)=>range(n,x=>x).filter(x=>beats(x,e));
 const und=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+(/^h?i[^aeo]/i.test(l[l.length-1])?' e ':' y ')+l[l.length-1],els=l=>und(l.map(e=>EL[e][0]));
 const chart=n=>`<ul class="mb-ch">${range(n,e=>`<li><b>${ico(e)}${EL[e][0]}</b><span>gana a</span><em>${wins(e,n).map(x=>`<i>${ico(x)}${EL[x][0]}</i>`).join('')}</em></li>`).join('')}</ul>`;
-const dex=()=>EL.map(([n],e)=>`<h4>${ico(e)}${n}</h4><div class="mb-dx">${range(F,k=>`<figure>${spr(e*F+k)}<figcaption>${nm(e*F+k)}<small>Fuerza ${k+1}</small></figcaption></figure>`).join('')}</div>`).join('');
+const dex=()=>EL.map(([n],e)=>`<h4>${ico(e)}${n}</h4><div class="mb-dx">${range(F,k=>`<figure>${spr(e*F+k)}<figcaption>${nm(e*F+k)}<small>Fuerza ${k+1}</small></figcaption></figure>`).join('')}<figure>${spr(N+e*F)}<figcaption>${nm(N+e*F)}<small>Especial</small></figcaption></figure></div>`).join('');
 const font=()=>{if(document.getElementById('mb-f'))return;const l=document.createElement('link');l.id='mb-f';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=VT323&display=swap';document.head.append(l)};
 const name=(s,c,i)=>i<s.h?c.n(i):'La máquina',local=c=>c.g.mode==='local';
 const tag=m=>`<span class="mb-t">${ico(type(m))}<b>${pow(m)}</b></span>`;
 // Explica el resultado entre dos monstruos
 const reason=(a,b)=>{const w=why(type(a),type(b))||why(type(b),type(a));return w?w+'.':(pow(a)===pow(b)?'Ningún elemento gana al otro y tienen la misma fuerza.':`${type(a)===type(b)?'Son del mismo elemento':'Ningún elemento gana al otro'}: decide la fuerza, ${Math.max(pow(a),pow(b))} contra ${Math.min(pow(a),pow(b))}.`)};
-const U={bits:{n:'Monstrobits',time:'10 min',d:'Piedra, papel o tijera con 60 monstruos de píxeles: empieza con 3 elementos y sube hasta 10.',col:(s,i)=>PCOL[i],
+const U={bits:{n:'Monstrobits',time:'10 min',d:'Piedra, papel o tijera con 70 monstruos de píxeles: empieza con 3 elementos y sube hasta 10.',col:(s,i)=>PCOL[i],
   hl:(s,i)=>s.ph==='jue'&&s.p[i]<0,lock:s=>s.h>1,eye:s=>`${s.f}.${s.n}.${s.ex}.${s.ph}`,
-  get rules(){return ['Todos eligen un monstruo <b>a la vez y en secreto</b>. Cada uno pelea contra los de todos los rivales y suma <b>un punto por cada uno al que gana</b>.','Primero manda el <b>elemento</b>: con 3 es un triángulo, en el que el fuego gana a la planta, la planta al agua y el agua al fuego. Con 6, cada elemento gana a dos y pierde con otros dos; con 10, gana a tres y pierde con tres.','Si ningún elemento gana al otro, manda la <b>fuerza</b>, de 1 a 6. Si también es igual, empatan.','Cada monstruo pelea <b>una sola vez</b> por fase. Ves los que le quedan a cada rival, así que puedes intentar adivinar cuál va a sacar.','Todos reciben los mismos elementos y las mismas fuerzas, combinados de otra manera. Por fases se juegan 5 duelos con 3 elementos, 5 con 6 y 7 con 10. Si hay empate al final, se juegan hasta tres duelos de desempate.',
-    `<details class="mb-d"><summary>Quién gana a quién</summary><div class="mb-pa">${chart(10)}</div></details>`,`<details class="mb-d"><summary>Los 60 monstruos</summary><div class="mb-pa">${dex()}</div></details>`]},
+  get rules(){return ['Todos eligen un monstruo <b>a la vez y en secreto</b>. Cada uno pelea contra los de todos los rivales y suma <b>un punto por cada uno al que gana</b>.','Primero manda el <b>elemento</b>: con 3 es un triángulo, en el que el fuego gana a la planta, la planta al agua y el agua al fuego. Con 6, cada elemento gana a dos y pierde con otros dos; con 10, gana a tres y pierde con tres.','Si ningún elemento gana al otro, manda la <b>fuerza</b>, de 1 a 6. Si también es igual, empatan.','Cada monstruo pelea <b>una sola vez</b> por fase. Ves los que le quedan a cada rival, así que puedes intentar adivinar cuál va a sacar.','Todos reciben los mismos elementos y las mismas fuerzas, combinados de otra manera. Los monstruos <b>especiales</b> pueden salir con cualquier fuerza. Por fases se juegan 5 duelos con 3 elementos, 5 con 6 y 7 con 10. Si hay empate al final, se juegan hasta tres duelos de desempate.',
+    `<details class="mb-d"><summary>Quién gana a quién</summary><div class="mb-pa">${chart(10)}</div></details>`,`<details class="mb-d"><summary>Los 70 monstruos</summary><div class="mb-pa">${dex()}</div></details>`]},
   stat:(s,i)=>`${pl(s.sc[i],'punto','puntos')}${s.ph==='jue'?s.p[i]<0?' · eligiendo':' · listo':''}`,
   who(s,c){
     if(c.end){const w=lead(s);return w.length>1?`Empate entre ${und(w.map(i=>name(s,c,i)))}`:s.h===1?w[0]?'Gana la máquina':'¡Has ganado!':`¡Gana ${name(s,c,w[0])}!`}
@@ -174,10 +186,10 @@ const U={bits:{n:'Monstrobits',time:'10 min',d:'Piedra, papel o tijera con 60 mo
     if(rd){E.innerHTML=`<div class="mb">${head}${arena}</div>`;if(!c.end&&c.can)acts(c,[[s.ex?'Duelo de desempate':s.n<DU[n]?'Siguiente duelo':`Pasar a ${s.fs[s.f+1]} elementos`,{t:'next'},'big2']]);this.help(c,n);return}
     // Lo que le queda a cada rival y, si has tocado un monstruo tuyo, cómo le iría contra cada uno
     const chip=m=>{const d=sel<0?null:duel(sel,m);return `<li class="${d==null?'':d>0?'w':d<0?'l':'e'}" aria-label="${nm(m)}, ${EL[type(m)][0]}, fuerza ${pow(m)}${d==null?'':d>0?': le ganas':d<0?': te gana':': empate'}">${spr(m)}${tag(m)}${d==null?'':`<i>${d>0?'✓':d<0?'✗':'='}</i>`}</li>`};
-    const srt=l=>l.slice().sort((a,b)=>a-b);
+    const srt=l=>l.slice().sort((a,b)=>a%N-b%N);
     const pick=me>=0&&(c.can||ui.sent)&&!mine;
     E.innerHTML=`<div class="mb">${head}${arena}
-      ${pick?`<h3>Tu equipo</h3><div class="mb-m">${srt(s.tm[me]).map(m=>`<button data-m="${m}" aria-pressed="${sel===m}" aria-label="${nm(m)}, ${EL[type(m)][0]}, fuerza ${pow(m)}">${spr(m)}<b>${nm(m)}</b><span class="mb-t">${ico(type(m))}${EL[type(m)][0]}<b>${pow(m)}</b></span></button>`).join('')}</div>
+      ${pick?`<h3>Tu equipo</h3><div class="mb-m">${srt(s.tm[me]).map(m=>`<button data-m="${m}" aria-pressed="${sel===m}" aria-label="${nm(m)}, ${EL[type(m)][0]}, fuerza ${pow(m)}">${spr(m)}<b${nm(m).length>10?' style="letter-spacing:-1px"':''}>${nm(m)}</b><span class="mb-t">${ico(type(m))}${EL[type(m)][0]}<b>${pow(m)}</b></span></button>`).join('')}</div>
       <div class="mb-go"><p class="mb-i" aria-live="polite">${sel<0?'Toca un monstruo para ver a quién gana.':`<b>${nm(sel)}</b> gana a ${els(wins(type(sel),n))} y pierde con ${els(loses(type(sel),n))}. Si no, decide la fuerza.`}</p><button class="mj-btn big2" id="mb-ok" ${sel<0||!c.can?'disabled':''}>${sel<0?'Elige un monstruo':`¡Adelante, ${nm(sel)}!`}</button></div>`:''}
       ${opp.map(i=>`<h3>${s.h===1?'Le quedan a la máquina':`Le quedan a ${esc(name(s,c,i))}`}</h3><ul class="mb-r">${srt(s.tm[i]).map(chip).join('')}</ul>`).join('')}</div>`;
     E.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(!c.can)return;ui.sel=+b.dataset.m;c.again();document.querySelector(`.mb-m [data-m="${ui.sel}"]`)?.focus({preventScroll:true})});
