@@ -453,3 +453,23 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 @media(max-width:820px){.g-mimica .jg-head{min-height:0;margin-bottom:8px}}
 @media(prefers-reduced-motion:reduce){.mi-ic.mu svg{animation:none}}
 /* fin Mímica y dibujo */
+/* Diez en treinta */
+.bl-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:18px;margin-bottom:6px}.bl-t{font:800 30px/1 "Nunito Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.bl-b{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:8px}.bl-b i{display:block;height:100%;background:#c2476b;transition:width .2s linear}.bl.ya .bl-b i{background:#c62f2f}.bl.ya .bl-t{color:light-dark(#c62f2f,#ff8d8d)}
+.bl-pal{margin:0 0 8px;text-align:center;font:800 clamp(24px,7vw,34px)/1.150 Fraunces,Georgia,serif;overflow-wrap:anywhere}.bl-pal.lg{font-size:clamp(19px,5.400vw,26px)}.bl p.bl-pal{margin-top:8px}
+.bl-h{position:relative;border:3px solid #17302c;border-radius:12px;background:#fff;overflow:hidden;padding-top:16px;background:radial-gradient(circle at 50% 8px,#17302c 0 3.500px,#f3e3c4 4px) 0 0/28px 16px repeat-x #fff}
+.bl-h canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.bl-co~.bl-ac{margin-top:8px}.bl:has(.bl-co) .bl-h canvas{cursor:crosshair}
+.bl-3{position:absolute;inset:16px 0 0;display:grid;place-items:center;font:800 120px/1 Fraunces,Georgia,serif;color:#c2476b;pointer-events:none}
+.bl-co{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}#jg-board .bl-co button{height:40px;border-radius:10px;background:var(--c);box-shadow:inset 0 0 0 1.500px #0005}#jg-board .bl-co button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink)}
+.bl-ac{display:grid;grid-template-columns:1fr 1.800fr;gap:8px}#jg-board .bl .mj-btn{padding:11px 16px}#jg-board .bl .mj-btn.alt{border:2px solid var(--line)}#jg-board .bl-ac .mj-btn{min-height:56px}#jg-board #bl-nx{background:#a8335a;font-size:19px}
+.bl-ho{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}.bl-ho i{height:8px;border-radius:9px;background:var(--line)}.bl-ho i.si{background:#2a9d4a}.bl-ho i.on{background:var(--ink)}
+.bl-f{display:flex;gap:8px;margin:8px 0}.bl-f .mj-in{flex:1;min-width:0;font-size:18px}.bl-mi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+#jg-board .bl-mi button{border:3px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}#jg-board .bl-mi button.si{border-color:#2a9d4a}#jg-board .bl-mi button[aria-pressed=true]{border-color:var(--ink)}.bl-mi canvas{display:block;width:100%}
+.bl-w{text-align:center;padding:26px 12px;font-size:18px}.bl-w p{margin:8px 0}.bl-w2{margin:0 0 12px;font-size:17px}
+#jg-board .bl-se{width:100%;margin-top:10px}.bl-q{margin:12px 0 8px;font-weight:700;font-size:18px}.bl-qu{display:flex;flex-wrap:wrap;gap:8px}.bl-qu .mj-btn{flex:1 1 30%}
+.bl-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:14px}.bl-gr article{background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding-bottom:8px}.bl-gr canvas{display:block;width:100%;background:#fff}.bl-gr h3{font-size:19px;line-height:1.150;margin:8px 10px 6px;overflow-wrap:anywhere}.bl-gr p{margin:0 10px;color:var(--mute)}
+.bl-fi{display:flex;align-items:center;gap:7px;width:calc(100% - 16px);margin:0 8px 5px;text-align:left;color:var(--ink);line-height:1.200}.bl-fi i{flex:none;width:12px;height:12px;border-radius:50%}.bl-fi span{flex:1;min-width:0;overflow-wrap:anywhere}.bl-fi small{display:block;color:var(--mute);font-size:13px}.bl-fi b{color:light-dark(#b3282d,#ff9a9a)}.bl-fi.si b{color:light-dark(#19703a,#7fdc9d)}
+#jg-board button.bl-fi{min-height:44px;padding:4px 8px;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1.500px var(--line)}#jg-board button.bl-fi.si{box-shadow:inset 0 0 0 2px #2a9d4a}
+.bl-el{display:grid;gap:12px}#jg-board .bl-el button{display:grid;gap:4px;text-align:left;color:#fff;border-radius:18px;padding:18px 20px}.bl-el b{font:800 26px/1.150 Fraunces,Georgia,serif}.bl-el small{font-size:15px;font-weight:700}.bl-el .n1{background:#19703a}.bl-el .n2{background:#1d5fae}.bl-el .n3{background:#a02c55}
+.bl-go{margin-bottom:14px}@media(max-width:820px){.g-bloc .bl-go{position:sticky;bottom:0}.g-bloc .jg-head{min-height:0;margin-bottom:8px}.g-bloc .jg-head .who{font-size:22px}}
+/* fin Diez en treinta */
