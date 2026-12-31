@@ -222,7 +222,7 @@ function go(E,x,o,setup){
   const V=x.v&&g.put?x.v:null,H=V?V.riv.slice(0,5).map((i,k)=>{const c=char(i);c.scale.setScalar(.85);c.visible=false;g.skin?.(c,i);s.add(c);return {i,k,c,q:null}}):[];if(V)V.pos=g.pos;
   const ghosts=dt=>{for(const h of H){const l=V.ghost(h.i);let p=l.p;if(l.bot)p=g.bot(l,h.i,h);if(!p){h.c.visible=false;continue}h.q=h.q&&h.q.length===p.length?h.q.map((v,j)=>lerp(v,p[j],Math.min(1,dt*9))):p.slice();h.c.visible=true;h.c.mood(l.out?g.over||'dizzy':V.stun(h.i)?'dizzy':g.mood||'run');g.put(h.c,h.q,h,l,dt);h.c.step(dt)}};
   mount(w,arena);c._w=0;size();arena.onsize(cam.aspect);return A}
-return {load,ok:()=>state===1,failed:()=>state===2,board,move,dice,coins,crownTo,getCrown,event,raccoon,intro,trick,lineup,go,wait,shake,
+return {load,mount,ok:()=>state===1,failed:()=>state===2,board,move,dice,coins,crownTo,getCrown,event,raccoon,intro,trick,lineup,go,wait,shake,
   focus:i=>focus(i),map:()=>{W.map=W.map?0:1;if(!W.map)focus(W.who);return W.map},cheer:(i,m)=>W.ch[i].mood(m),info:()=>({...ren.info.render,low}),mem:()=>({...ren.info.memory}),
   kit:()=>({T,box,sph,cyl,cone,tor,ico,pyr,cap,grp,char,coin,crown,label,canv,mat,tree,palm,put,lerp,clamp,range,PI,burst,dispose:dispose2})}
 })();
