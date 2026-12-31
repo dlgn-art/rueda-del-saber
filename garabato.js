@@ -274,7 +274,7 @@ const TOOL=[['P','Lápiz',ic('<path d="M4 20l1-5L16 4l4 4L9 19z"/>')],['E','Goma
   ['R','Rectángulo',ic('<path d="M4 6h16v12H4z"/>')],['O','Elipse',ic('<ellipse cx="12" cy="12" rx="9" ry="7"/>')],['r','Rectángulo relleno',ic('<path d="M4 6h16v12H4z" fill="currentColor"/>')],['o','Elipse rellena',ic('<ellipse cx="12" cy="12" rx="9" ry="7" fill="currentColor"/>')],
   ['N','Lápiz de notas',ic('<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4"/>')]];
 let gusto={k:'P',c:2,s:1}; // la última herramienta elegida se mantiene de un turno a otro
-function lienzo(E,{u,gh,ciego,notas}){
+function lienzo(E,{u,gh,ciego,notas,al}){ // al: avisa de cada cambio (lo usa mimica.js)
   const T=TOOL.filter(t=>t[0]!=='N'||notas);if(!T.some(t=>t[0]===gusto.k))gusto.k='P';
   E.innerHTML=`<div class="ga-cv"><canvas width="${W}" height="${H}" role="img" aria-label="Lienzo para dibujar"></canvas>${ciego?'<span class="ga-ci">A ciegas: no verás tus trazos</span>':''}</div>
    <div class="ga-tl" role="group" aria-label="Herramientas">${T.map(([k,n,i])=>`<button data-k="${k}" aria-label="${n}" title="${n}">${i}</button>`).join('')}</div>
@@ -282,7 +282,7 @@ function lienzo(E,{u,gh,ciego,notas}){
    <div class="ga-tl ga-gr" role="group" aria-label="Grosor y deshacer">${RAD.map((r,i)=>`<button data-s="${i}" aria-label="Grosor ${i+1} de 4"><i style="width:${[5,10,17,27][i]}px;height:${[5,10,17,27][i]}px"></i></button>`).join('')}
     <button data-z="u" aria-label="Deshacer" title="Deshacer">${ic('<path d="M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3" transform="translate(0 -2)"/>')}</button><button data-z="r" aria-label="Rehacer" title="Rehacer">${ic('<path d="M16 5l5 5-5 5M21 10H10a6 6 0 0 0 0 12h3" transform="translate(0 -2)"/>')}</button><button data-z="x" aria-label="Borrar todo" title="Borrar todo">${ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')}</button></div><p class="ga-ll" role="status" hidden>El dibujo está lleno: ya no caben más trazos.</p>`;
   const cv=E.querySelector('canvas');let ops=[],redo=[],own=blank(),base=null,cur=null,len=0,raf=0,pid=null,vivo=true;
-  const see=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;pinta(cv,ciego?null:own,u,gh)})};
+  const see=()=>{al?.(ops,cur);if(!raf)raf=requestAnimationFrame(()=>{raf=0;pinta(cv,ciego?null:own,u,gh)})};
   const mark=()=>{E.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===gusto.k));E.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===gusto.c));E.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===gusto.s));
     E.querySelector('[data-z=u]').disabled=E.querySelector('[data-z=x]').disabled=!ops.length;E.querySelector('[data-z=r]').disabled=!redo.length;E.querySelector('.ga-ll').hidden=len<MAXD};
   const todo=()=>{own=render(ops,u,1);len=encD(ops).length;mark();see()};
@@ -306,6 +306,8 @@ function lienzo(E,{u,gh,ciego,notas}){
   const tec=e=>{if(!cv.isConnected)return removeEventListener('keydown',tec);if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();fin();z[e.shiftKey||e.key.toLowerCase()==='y'?'r':'u']()}};addEventListener('keydown',tec);
   mark();pinta(cv,null,u,gh);
   return {dame(){fin();vivo=false;return ops.length?encD(ops):''}}}
+
+Object.assign(R.gar,{lienzo,pinta});
 
 /* ---------- Turno ---------- */
 const LAB=(s,t)=>{const m=s.mo,f=tipo(s,t)==='f';

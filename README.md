@@ -1,6 +1,6 @@
 # La Rueda del Saber
 
-Trivial en español con multijugador por enlace (tableros, dado y casillas especiales) y treinta y seis juegos de mesa, de cartas y de grupo, también por enlace.
+Trivial en español con multijugador por enlace (tableros, dado y casillas especiales) y treinta y siete juegos de mesa, de cartas y de grupo, también por enlace.
 
 - `index.html`: el juego y las preguntas.
 - `multi.js`, `multi.css`: tablero, reglas y salas. La página de quien crea la sala lleva la partida.
@@ -10,6 +10,7 @@ Trivial en español con multijugador por enlace (tableros, dado y casillas espec
 - `unicornios.js`: Unicornios revueltos, juego de cartas con mazo propio.
 - `burrada.js`: Menuda burrada, de completar frases con cartas propias y comodines para escribir.
 - `garabato.js`: Garabato escacharrado, de escribir, dibujar y pasar el álbum, con quince modos.
+- `mimica.js`: Mímica y dibujo, de adivinar palabras por los gestos o por el dibujo en directo. Contiene las palabras y usa el lienzo de `garabato.js`.
 - `monstruos.js`: Monstrobits, piedra, papel o tijera con 70 monstruos de píxeles y 3, 6 o 10 elementos.
 - `isla.js`: Isla nueva, de colonizar una isla de hexágonos.
 - `linea.js`: La línea del arte, de ordenar obras de arte por fecha, a solas o entre varios. Contiene también las reglas y la pantalla que comparte con el siguiente.
