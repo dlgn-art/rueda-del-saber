@@ -1,6 +1,6 @@
 # La Rueda del Saber
 
-Trivial en español con multijugador por enlace (tableros, dado y casillas especiales) y veintinueve juegos de mesa, de cartas y de grupo, también por enlace.
+Trivial en español con multijugador por enlace (tableros, dado y casillas especiales) y treinta y un juegos de mesa, de cartas y de grupo, también por enlace.
 
 - `index.html`: el juego y las preguntas.
 - `multi.js`, `multi.css`: tablero, reglas y salas. La página de quien crea la sala lleva la partida.
@@ -9,6 +9,7 @@ Trivial en español con multijugador por enlace (tableros, dado y casillas espec
 - `cruce.js`, `dic.js`: Cruce de letras y su diccionario, derivado de github.com/lorenbrichter/Words (CC0).
 - `unicornios.js`: Unicornios revueltos, juego de cartas con mazo propio.
 - `burrada.js`: Menuda burrada, de completar frases con cartas propias y comodines para escribir.
+- `garabato.js`: Garabato escacharrado, de escribir, dibujar y pasar el álbum, con quince modos.
 - `isla.js`: Isla nueva, de colonizar una isla de hexágonos.
 - `linea.js`: La línea del arte, de ordenar obras de arte por fecha, a solas o entre varios.
 - `juegos-reglas.js`: reglas de los juegos de mesa. `juegos.js`, `juegos.css`: inicio, salas y tableros de esos juegos.
@@ -16,6 +17,6 @@ Trivial en español con multijugador por enlace (tableros, dado y casillas espec
 - `fiesta-vivo.js`: rivales en directo y jugarretas durante los minijuegos.
 - `olimpia.js`, `olimpia-pruebas.js`: Juegos Olímpicos, torneo por rondas con 25 pruebas en 3D. Usa el escenario y las jugarretas de El Fiestón.
 - `three-r188.js`: partes de three.js r188 (licencia MIT) que usan El Fiestón y Juegos Olímpicos. Se carga solo al abrir uno de ellos.
-- `net.js`: conexión entre jugadores mediante los servidores MQTT públicos de EMQX y HiveMQ. Solo viajan apodos y jugadas.
+- `net.js`: conexión entre jugadores mediante los servidores MQTT públicos de EMQX y HiveMQ. Solo viajan apodos, jugadas y los dibujos y frases de cada partida.
 - `mqtt.min.js`: MQTT.js 5.18.0 (licencia MIT).
 - `img/`: imágenes de Wikimedia Commons; cada una lleva su autor y licencia dentro del juego.

@@ -320,3 +320,25 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 .ol .f3-w{height:clamp(230px,calc(100dvh - 312px),600px)}.ol .fm>.f3-w:last-child{height:clamp(300px,calc(100dvh - 226px),640px)}
 /* fin Juegos Olímpicos */
 /* fin Juegos Olímpicos */
+
+/* ---------- Garabato escacharrado ---------- */
+.g-garabato #jg-board{max-width:680px}
+.ga canvas,.ga-p canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:14px;background:#fff;border:3px solid #17302c}
+.ga-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;font-size:19px}.ga-t{font:800 24px/1 "Nunito Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ga-b{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:10px}.ga-b i{display:block;height:100%;background:#1f8f86;transition:width .25s linear}.ga.ya .ga-b i{background:#c62f2f}.ga.ya .ga-t{color:light-dark(#c62f2f,#ff8d8d)}
+.ga-f{background:#ffd23f;color:#17302c;border-radius:14px;padding:12px 16px;margin:0 0 10px;font:800 clamp(19px,5vw,25px)/1.250 Fraunces,Georgia,serif;overflow-wrap:anywhere}.ga-f i{font-weight:600;font-size:.8em}
+.ga-cv{position:relative}.ga .ga-cv canvas{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ga-ci{position:absolute;left:12px;top:12px;background:#17302c;color:#fff;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700;pointer-events:none}
+.ga-tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:8px 0}
+#jg-board .ga-tl button{min-height:44px;border-radius:10px;background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center}#jg-board .ga-tl button[aria-pressed=true]{background:#1f6f68;color:#fff}.ga-tl button:disabled{opacity:.4}
+.ga-tl svg{width:24px;height:24px}.ga-gr i{border-radius:50%;background:currentColor}
+.ga-co{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}#jg-board .ga-co button{height:36px;border-radius:9px;background:var(--c);box-shadow:inset 0 0 0 1.500px #0005}#jg-board .ga-co button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink);z-index:1}
+.ga-ll{margin:0 0 8px;font-weight:700}
+#jg-board #ga-ok,#jg-board #ga-id,#jg-board #ga-dl,#jg-board #ga-ci{padding:11px 22px;margin-top:10px}#jg-board .ga .alt,#jg-board .ga-w .alt,#jg-board #ga-dl{border:2px solid var(--line)}#jg-board #ga-id{width:100%}
+.ga-l{display:block;font-weight:700;margin:12px 0 4px}.ga textarea{font-size:19px;resize:none}.ga-se{-webkit-text-security:disc}
+.ga-w{text-align:center;padding:28px 12px;color:var(--ink)}.ga-w svg{color:#1f8f86}.ga-gb{stroke-dasharray:100;animation:gagb 2.400s ease-in-out infinite}@keyframes gagb{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}
+.ga-al{margin-bottom:12px}#jg-board .ga-al button{flex:0 1 auto;padding:8px 14px;border:2px solid var(--line)}#jg-board .ga-al button[aria-pressed=true]{background:#1f6f68;color:#fff}
+.ga-ab h3{font-size:24px;margin:0 0 10px}.ga-p{margin:0 0 16px}.ga-p header{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:6px}.ga-p header i{width:16px;height:16px;border-radius:50%}.ga-p header span{color:var(--mute)}.ga-p .ga-f{margin:0}
+.ga-go{margin-bottom:14px}.ga-go .gask{font-weight:700;margin:0 0 10px}
+@media(max-width:820px){.g-garabato .ga-go{position:sticky;bottom:0;background:var(--bg);padding:10px 0;z-index:2}.g-garabato .jg-head{min-height:0;margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.ga-gb{animation:none}}
+/* fin Garabato escacharrado */
