@@ -139,17 +139,25 @@ function race(o){
     let top=Z.vtop(k)*(off&&!(k.fly>0||k.turbo>0)?.5:1)*(k.flat>0?.62:1)*(k.slow>0?.6:1)*(k.nata>0&&k.bot?.82:1)*(k.dr?.95:1)*(c.ez&&Math.abs(k.steer)>.8?.88:1);if(k.turbo>0)top=Math.max(top*1.38,34*(k.flat>0?.7:1));
     if(!Z.go)top=0;
     if(!ctl){k.v-=k.v*2.2*dt}else if(brake)k.v=Math.max(-4,k.v-24*dt);else if(k.v<top)k.v+=(k.turbo>0?34:15*(1.12-k.v/Math.max(top,1)))*dt;else k.v-=(k.v-top)*(off?4:1.8)*dt;
-    k.steer+=(st-k.steer)*Math.min(1,dt*12);
+    k.steer+=(st-k.steer)*Math.min(1,dt*(c.ez?26:12));if(c.ez)rate*=1.12;
     const sp=clamp(Math.abs(k.v)/9,0,1)*Math.sign(k.v||1);if(ctl)k.th-=k.steer*rate*sp*dt*(k.air?.45:1);
     const tan=Math.atan2(T.tx[i],T.tz[i]),dif=wrap(tan-k.th);
     if(!k.bot&&ctl&&Z.go)k.th+=clamp(dif,-.6,.6)*dt*(Math.abs(st)<.12?1.1:.15)+(Math.abs(dif)>1.9?Math.sign(dif)*1.6*dt:0); // un poco de ayuda para enderezar
     // Junto a un abismo, el kart de una persona se endereza solo; para caerse hay que insistir o llevarse un golpe
-    if(!k.bot&&ctl&&!k.air&&e==='a'&&k.v>4){const u=clamp((Math.abs(k.d)-h+4.2)/2.6,0,1),sg=Math.sign(k.d),a=-Math.sin(wrap(k.vd-tan))*sg;if(u>0&&a>-.03){k.th+=sg*(1.1+a*3)*u*2*dt;k.vd=wrap(k.vd+sg*a*u*(ice?14:8)*dt)}}
+    if(!k.bot&&ctl&&!k.air&&e==='a'&&k.v>4&&!(k.push>=1.6)){const u=clamp((Math.abs(k.d)-h+4.2)/2.6,0,1)*(1-clamp((k.push||0)/1.6,0,1)),sg=Math.sign(k.d),a=-Math.sin(wrap(k.vd-tan))*sg;if(u>0&&a>-.03){k.th+=sg*(1.1+a*3)*u*2*dt;k.vd=wrap(k.vd+sg*a*u*(ice?14:8)*dt)}}
     if(!k.bot&&ctl&&k.air){const a=clamp(wrap(tan-k.vd),-.6,.6)*2.6*dt;k.vd=wrap(k.vd+a);k.th=wrap(k.th+a)} // en el aire sigue la pista
-    const grip=k.air?1.2:k.dr?3.6:ice&&!(k.fly>0)?2.1:11;k.vd=wrap(k.vd+wrap(k.th-k.vd)*Math.min(1,grip*dt));
+    // Con el móvil, la pista lleva parte de la curva y solo hay que corregir
+    if(c.ez&&ctl&&Z.go&&!k.air&&Math.abs(dif)<1)k.th+=T.k[i]*k.v*.45*dt;
+    const grip=k.air?1.2:k.dr?3.6:ice&&!(k.fly>0)?(c.ez?3.6:2.1):c.ez?16:11;k.vd=wrap(k.vd+wrap(k.th-k.vd)*Math.min(1,grip*dt));
     k.x+=Math.sin(k.vd)*k.v*dt;k.z+=Math.cos(k.vd)*k.v*dt;const y0=k.y,b=locate(k),w=T.w[b]/2,E=k.d<0?T.el[b]:T.er[b],sg=Math.sign(k.d);
     let lim=E==='m'?w-.75:E==='g'?w+SH-.8:1e9;if(k.fly>0)lim=Math.min(lim,w+1.5);
     if(Math.abs(k.d)>lim&&k.y>T.y[b]-1.5){const t=Math.atan2(T.tx[b],T.tz[b]),a=wrap(k.vd-t),into=-Math.sin(a)*sg;k.d=sg*lim;place(k);if(into>0){if(k.fly<=0){k.v*=1-into*.42;if(into>.35&&k.v>7)say('choca',k)}k.vd=t+a*.25;k.th=lerp(0,wrap(k.th-t),.55)+t}}
+    // Borde que sujeta: a una persona no la tira ni un golpe ni un despiste, solo girar a fondo hacia fuera más de un segundo
+    if(!k.bot&&E==='a'&&!(k.fly>0)&&Math.abs(k.d)>w-3.4&&Math.abs(k.d)<w+2&&k.y>T.y[b]-1.2){k.push=k.push>=1.6&&k.air?k.push:ctl&&!k.air&&st*sg>.95?(k.push||0)+dt:0;
+      if(k.push<1.6&&Math.abs(k.d)>w-1){const t=Math.atan2(T.tx[b],T.tz[b]),a=wrap(k.vd-t);if(-Math.sin(a)*sg>0){k.vd=t+a*.2;if(ctl)k.th=t+wrap(k.th-t)*.7;k.v*=1-.5*dt}const y=k.y;k.d=sg*(w-1);place(k);k.y=y}}
+    else k.push=0;
+    // En la rampa de un hueco siempre se coge velocidad para llegar al otro lado
+    if(!k.bot&&Z.go&&(T.gap[b]||T.ramp[b]&&T.jumps.some(j=>j.g&&mod(j.s-k.s,N)<=RAMP)))k.v=Math.max(k.v,Math.min(24,k.v+70*dt));
     // Altura: rampas, saltos y caídas
     const fl=floor(T,k.s,k.d,k.fly>0);k.vy-=G*dt;k.y+=k.vy*dt;
     if(k.fly>0){const q=fl+1.1;k.y+=(q-k.y)*Math.min(1,dt*6);k.vy=0;k.air=0}
