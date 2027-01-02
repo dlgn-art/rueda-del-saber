@@ -152,7 +152,8 @@ const O=[
 ];
 /* Reglas comunes. O es la lista de fichas; c.id, el identificador del juego; c.go, la opción de meta;
    c.temas, una opción más para jugar solo con parte de la lista (la ficha lleva su tema en la octava posición);
-   c.antes, que las opciones salgan por encima del botón de jugar a solas; c.todo, el motivo de fin al agotar la lista. */
+   c.antes, que las opciones salgan por encima del botón de jugar a solas; c.todo, el motivo de fin al agotar la lista;
+   c.vale, qué fichas entran en el mazo (si faltan, todas); c.salto, que se pueda cambiar una ficha que no se puede enseñar. */
 const reglas=(O,c)=>{
 const yr=n=>n<0?String(-n).replace(/(\d+)(\d{3})$/,(m,a,b)=>+(a+b)>9999?a+' '+b:m):String(n);
 const when=x=>{const [,,,a,b,h,t]=O[x];return t||(h?'Hacia ':'')+(a===b?yr(a):b<0?`${yr(-Math.max(-a,-b))}-${yr(-Math.min(-a,-b))}`:`${yr(a)}-${yr(b)}`)+(b<0?'\u00a0a.\u00a0C.':b<1000?'\u00a0d.\u00a0C.':'')};
@@ -162,7 +163,7 @@ const fits=(l,x,p)=>l.every((y,k)=>k<p?O[y][3]<=O[x][4]:O[y][4]>=O[x][3]);
 const spot=(l,x)=>range(l.length+1,p=>p).find(p=>fits(l,x,p));
 const deal=s=>{if(!s.q.length&&s.np>1){s.q=mix(s.d);s.d=[]}if(!s.q.length){s.fin=1;return}s.c=s.q.pop();s.ph='col'};
 G[c.id]={min:1,max:5,antes:c.antes,opts:[...(c.temas?[c.temas]:[]),c.go],
-  init(np,cfg){const q=mix(range(O.length,i=>i).filter(i=>!c.temas||cfg.tm==='todo'||O[i][7]===cfg.tm)),s={np,go:cfg.go,t:0,ph:'col',l:range(np,()=>[q.pop()]),q,d:[],f:range(np,()=>0),c:-1,u:[],fin:0};deal(s);if(c.temas)s.tm=cfg.tm;return s},
+  init(np,cfg){const q=mix(range(O.length,i=>i).filter(i=>(!c.vale||c.vale(O[i]))&&(!c.temas||cfg.tm==='todo'||O[i][7]===cfg.tm))),s={np,go:cfg.go,t:0,ph:'col',l:range(np,()=>[q.pop()]),q,d:[],f:range(np,()=>0),c:-1,u:[],fin:0};deal(s);if(c.temas)s.tm=cfg.tm;return s},
   can:(s,i)=>s.t===i&&!s.fin,
   act(s,i,a){
     if(s.ph==='ver'){
@@ -171,6 +172,7 @@ G[c.id]={min:1,max:5,antes:c.antes,opts:[...(c.temas?[c.temas]:[]),c.go],
       // Entre varios se termina la ronda, para que todos tengan los mismos turnos.
       if(s.np===1?s.f[0]>=FAIL:!s.t&&s.l.some(l=>l.length>=s.go))s.fin=1;else deal(s);
       return 1}
+    if(a.t==='otra'&&c.salto){if(!s.q.length&&!(s.np>1&&s.d.length))return 0;const x=s.c;deal(s);s.d.push(x);return 1}
     const l=s.l[i];if(a.t!=='pon'||!int(a.p,0,l.length))return 0;
     const ok=fits(l,s.c,a.p),p=ok?a.p:spot(l,s.c);
     if(ok)l.splice(p,0,s.c);else{s.f[i]++;s.d.push(s.c)}
@@ -184,7 +186,8 @@ Object.assign(R,{linO:O,linFits:arte.fits,linSpot:arte.spot,linWhen:arte.when,li
 
 /* ---------- Pantalla ---------- */
 /* T son los textos del juego: n y ns, cómo se llama una ficha y varias; donde, bien y sig, frases sueltas; best, la clave
-   del récord o una función que la da. Opcionales: clase, etiqueta, dato y foto, que dan el color, el tema, la explicación y la imagen de cada ficha. */
+   del récord o una función que la da. Opcionales: clase, etiqueta, dato y foto, que dan el color, el tema, la explicación y la imagen de cada ficha;
+   oculta, el título que se ve antes de resolver (para adivinar de oído); credito y creditos, los créditos; tras, lo que se hace al acabar de pintar. */
 const pantalla=({O,when},T,{esc,range,PCOL,pl,acts})=>{
 const {illHtml,credList,capHtml,store}=window.RUEDA,num=k=>pl(k,T.n,T.ns),cls=x=>T.clase?' '+T.clase(x):'';
 const pic=T.foto||(x=>illHtml(O[x][0])),au=x=>esc(O[x][2]);
@@ -201,16 +204,17 @@ return {time:'10 min',col:(s,i)=>PCOL[i],
     const {s,me,ui}=c,solo=s.np===1,t=s.t,old=E.querySelector('#lin-a'),x0=old&&old.dataset.t==t?old.scrollLeft:null;
     if(c.end){
       let rec='';if(solo){const bk=typeof T.best==='function'?T.best(s):T.best,n=s.l[0].length,b=ui.best??(ui.best=store.get(bk,0));if(n>b)store.set(bk,n);rec=`<p class="lrec">${n>b?b?`¡Nuevo récord! El anterior era ${b}.`:'Este es tu primer récord.':`Tu récord: ${num(b)}.`}</p>`}
-      E.innerHTML=`<div class="lin">${rec}${s.l.map((l,i)=>`${solo?'':`<h3>${esc(c.n(i))}: ${num(l.length)}</h3>`}${line(l)}`).join('')}${credList([...new Set(s.l.flat())].map(x=>[O[x][0],O[x][1]]))}</div>`;return}
+      E.innerHTML=`<div class="lin">${rec}${s.l.map((l,i)=>`${solo?'':`<h3>${esc(c.n(i))}: ${num(l.length)}</h3>`}${line(l)}`).join('')}${(T.creditos||(l=>credList(l.map(x=>[O[x][0],O[x][1]]))))([...new Set(s.l.flat())])}</div>`;T.tras?.(E,c);return}
     const ver=s.ph==='ver',l=s.l[t],on=c.can&&!ver,ok=s.u[1],cur=ver?s.u[0]:s.c;
-    E.innerHTML=`<div class="lin"><div class="lnow${cls(cur)} ${ver?ok?'ok':'ko':''}">${pic(cur)}<div>${T.etiqueta?`<span class="ltm">${T.etiqueta(cur)}</span>`:''}<h3>${esc(O[cur][1])}</h3><p>${au(cur)}</p>${ver?`<time>${when(cur)}</time><p class="lres">${ok?T.bien:`Iba ${place(l,s.u[2]).replace(/^./,m=>m.toLowerCase())}.`}</p>`:'<time>¿Cuándo?</time>'}</div></div>
-      ${ver&&T.dato?`<p class="ldt">${esc(T.dato(cur))}</p>`:''}${ver?`<div class="lcr">${capHtml(O[cur][0])}</div>`:''}
+    E.innerHTML=`<div class="lin"><div class="lnow${cls(cur)} ${ver?ok?'ok':'ko':''}">${pic(cur)}<div>${T.etiqueta?`<span class="ltm">${T.etiqueta(cur)}</span>`:''}<h3>${T.oculta&&!ver?T.oculta:esc(O[cur][1])}</h3>${T.oculta&&!ver?'':`<p>${au(cur)}</p>`}${ver?`<time>${when(cur)}</time><p class="lres">${ok?T.bien:`Iba ${place(l,s.u[2]).replace(/^./,m=>m.toLowerCase())}.`}</p>`:'<time>¿Cuándo?</time>'}</div></div>
+      ${ver&&T.dato?`<p class="ldt">${esc(T.dato(cur))}</p>`:''}${ver?`<div class="lcr">${T.credito?T.credito(cur):capHtml(O[cur][0])}</div>`:''}
       ${solo?'':`<h3>${t===me?'Tu línea':`Línea de ${esc(c.n(t))}`}</h3>`}${line(l,{id:'lin-a',on,sel:ui.p,nw:ver&&ok?s.u[2]:-1})}
       ${me>=0&&me!==t?`<h3>Tu línea</h3>${line(s.l[me])}`:''}</div>`;
     const L=E.querySelector('#lin-a'),nw=L.querySelector('.nw');L.dataset.t=t;
     if(x0!=null)L.scrollLeft=x0;
     if(nw)L.scrollLeft=nw.offsetLeft-(L.clientWidth-nw.offsetWidth)/2;
     L.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ui.p=ui.p===+b.dataset.p?null:+b.dataset.p;c.again();document.querySelector(`#lin-a [data-p="${b.dataset.p}"]`)?.focus({preventScroll:true})});
+    T.tras?.(E,c);
     if(!c.can)return;
     if(ver)acts(c,[[solo?s.f[0]>=FAIL||!s.q.length?'Ver mi línea':T.sig:'Siguiente turno',{t:'sig'}]]);
     else if(ui.p!=null){c.panel.insertAdjacentHTML('beforeend',`<p class="gcs" aria-live="polite">${place(l,ui.p)}</p>`);acts(c,[['Colocar aquí',{t:'pon',p:ui.p}]])}

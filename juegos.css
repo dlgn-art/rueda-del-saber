@@ -185,7 +185,7 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 }
 @media(prefers-reduced-motion:reduce){#jg-pcs g,.b-par .in{transition:none}}
 /* la línea del arte */
-:is(.g-linea,.g-historia) #jg-board{max-width:none}:is(.g-linea,.g-historia) .jg-head{min-height:0}:is(.g-linea,.g-historia).jg-game{grid-template-columns:minmax(0,1fr);max-width:860px;margin:0 auto;gap:16px}
+:is(.g-linea,.g-historia,.g-musica) #jg-board{max-width:none}:is(.g-linea,.g-historia,.g-musica) .jg-head{min-height:0}:is(.g-linea,.g-historia,.g-musica).jg-game{grid-template-columns:minmax(0,1fr);max-width:860px;margin:0 auto;gap:16px}
 .lin{display:grid;gap:14px}.lin h3{font-size:20px}.lin .ill{aspect-ratio:auto;height:100%;background:#1d1a16}.lin .ill svg,.lin .ill img{width:100%;height:100%;object-fit:contain;display:block}
 .lnow{display:grid;grid-template-columns:minmax(0,1.300fr) minmax(0,1fr);background:var(--card2);border:3px solid var(--line);border-radius:18px;overflow:hidden}
 .lnow>.ill{height:clamp(170px,36vh,340px)}.lnow>div:last-child{padding:14px 16px;align-self:center;overflow-wrap:anywhere}.lnow h3{font-size:clamp(20px,2.600vw,28px)}.lnow p{margin:4px 0 0;color:var(--mute);line-height:1.350}
@@ -208,6 +208,14 @@ details.mj-card{padding:0 18px}details.mj-card summary{min-height:48px;display:f
 .t-h{--tm:#9c3d22}.t-l{--tm:#1f6f69}.t-f{--tm:#5b4396}
 .ltm{display:inline-block;background:var(--tm);color:#fff;font-weight:800;font-size:14px;line-height:1;padding:6px 11px;border-radius:99px;margin-bottom:9px}
 .lc[class*=" t-"] b{font-size:13px;hyphens:auto}.lc[class*=" t-"] .ill{border-bottom:6px solid var(--tm)}.ldt{margin:0 4px;font-size:18px;line-height:1.45}.lin .idb,.thn .idb{background:var(--tm,#9c3d22);display:grid;place-items:center}.lin .idb svg,.thn .idb svg{width:62%;height:78%;fill:#f4efe4}.lnow .idb{padding:8px}.thn i:nth-child(1) .idb{--tm:#5b4396}.thn i:nth-child(3) .idb{--tm:#1f6f69}.thn.thh{background-color:#2c4a6b}
+/* la línea de la música: un disco que se toca, con un color por estilo */
+.t-mc{--tm:#7a5a12}.t-mj{--tm:#2b5c8a}.t-mr{--tm:#a3262e}.t-mp{--tm:#a02c77}.t-ml{--tm:#1f7048}.t-me{--tm:#b04a12}
+#jg .mpl{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:100%;height:100%;padding:6px;-webkit-tap-highlight-color:transparent}#jg .mpl:focus-visible{outline:4px solid #f4c21f;outline-offset:-4px;border-radius:12px}
+.lin .mdi svg,.thn .mdi svg{width:100%;height:100%;max-height:300px;fill:none}.lc .mdi svg{height:76px}#jg .lc .mpl{padding:6px 0}.mdi .a{fill:#17130f}.mdi .b{stroke:#ffffff38;stroke-width:1.5}.mdi .c{fill:#f4efe4}.mdi .pl,.mdi .st{fill:#17130f}.mdi .st{display:none}
+.mdi .p{stroke:#f4c21f;stroke-width:7;stroke-dasharray:var(--p,0) 1;transform:rotate(-90deg);transform-origin:50% 50%;opacity:0}
+.mpl[data-e=suena] .p{opacity:1}.mpl[data-e=suena] .st{display:block}.mpl[data-e=suena] .pl{display:none}.mpl[data-e=carga] .c{fill:#f4c21f}.mpl[data-e=mal] .c{fill:#e2655c}
+@media(prefers-reduced-motion:no-preference){.mpl[data-e=suena] .b{stroke-dasharray:60 9;animation:mgi 2.4s linear infinite;transform-origin:50% 50%}.mpl[data-e=carga] .c{animation:mca .8s ease-in-out infinite alternate}@keyframes mgi{to{transform:rotate(360deg)}}@keyframes mca{to{opacity:.45}}}
+.mfa p{color:var(--ko)!important;font-weight:700}#jg .mfa button{margin-top:8px;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800}.thn.thm{background-color:#3b2a52}
 /* ---------- El Fiestón ---------- */
 .g-fiesta #jg-board{max-width:none}.g-fiesta #jg-pl{display:none}.g-fiesta .jg-head{min-height:0}
 .fia{width:36px;height:36px;display:block;flex:none}.fii{width:1.050em;height:1.050em;vertical-align:-.14em;margin-right:3px}.fii.it{color:var(--ink);margin-right:5px}
